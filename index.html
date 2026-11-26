@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrairieCare – Unified Patient Dashboard (Demo)</title>
+<style>
+/* 1 tokens */
+:root{--bg:#f5f7fa;--surface:#fff;--text:#1f2937;--muted:#5b6472;--border:#dde3ea;--primary:#1f5fbf;--critical:#b91c1c;--critical-bg:#fdecec;--warning:#b45309;--warning-bg:#fff4e0;--ok:#15803d;--ok-bg:#e7f5ec;--radius:10px;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05)}
+/* 2 base */
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+h1,h2,h3{margin:0 0 .5rem;line-height:1.25}
+h1{font-size:1.5rem}h2{font-size:1.2rem}h3{font-size:1rem}
+a{color:var(--primary)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:.5rem 1rem;z-index:100;border:2px solid #2563eb}
+.skip-link:focus{left:8px;top:8px}
+main:focus{outline:none}
+.muted{color:var(--muted)}.small{font-size:.87rem}.nowrap{white-space:nowrap}
+/* 3 layout */
+.demo-banner{background:#1f2937;color:#fff;text-align:center;font-weight:600;padding:.4rem .75rem;font-size:.87rem;position:sticky;top:0;z-index:50}
+.app-header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--border);padding:.6rem 1.25rem}
+.brand{font-weight:700;font-size:1.2rem;color:var(--primary)}
+.brand small{font-weight:500;color:var(--muted);font-size:.87rem;margin-left:.5rem}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.shell{display:flex;min-height:calc(100vh - 110px)}
+.sidebar{width:210px;flex:none;background:var(--surface);border-right:1px solid var(--border);padding:1rem .6rem}
+.sidebar ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem}
+.sidebar a{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:8px;text-decoration:none;color:var(--text);font-weight:500}
+.sidebar a:hover{background:#eef3fb}
+.sidebar a[aria-current="page"]{background:#e0ecff;color:#1e40af;font-weight:700}
+main{flex:1;min-width:0;padding:1.25rem 1.5rem 2rem}
+.app-footer{padding:.75rem 1.25rem;color:var(--muted);font-size:.87rem;border-top:1px solid var(--border);background:var(--surface)}
+/* 4 components */
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--surface);padding:.45rem .85rem;border-radius:8px;cursor:pointer;font-weight:600;transition:background 150ms}
+.btn:hover{background:#eef3fb}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:#1a4f9e}
+.btn-sm{padding:.25rem .6rem;font-size:.87rem}
+.bell{position:relative}
+.count{display:inline-block;min-width:1.4em;text-align:center;border-radius:99px;padding:0 .4em;background:#e5e7eb;color:#111;font-size:.8rem;font-weight:700}
+.count.red{background:var(--critical);color:#fff}
+input[type=text],input[type=search],input[type=password],select,textarea{width:100%;padding:.5rem .65rem;border:1px solid #9aa5b4;border-radius:8px;background:#fff}
+label{display:block;font-weight:600;margin-bottom:.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;margin-bottom:1rem}
+.card h2,.card h3{margin-bottom:.6rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.grid .card{margin-bottom:0}
+.table-wrap{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:.93rem}
+table.data th,table.data td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--border);vertical-align:top}
+table.data th{background:#f1f4f8;font-weight:700;white-space:nowrap}
+table.data tr.clickable{cursor:pointer}
+table.data tr.clickable:hover{background:#f3f7fd}
+table.data caption{text-align:left;color:var(--muted);font-size:.87rem;padding:.25rem 0}
+.row-conflict{background:var(--critical-bg)}
+.pill,.badge{display:inline-block;border-radius:99px;padding:.05rem .55rem;font-size:.78rem;font-weight:700;margin:.1rem .15rem .1rem 0;white-space:nowrap}
+.badge{border-radius:5px;padding:.05rem .4rem;font-size:.72rem;letter-spacing:.03em}
+.src-ehr{background:#e0ecff;color:#1e40af}.src-lab{background:#efe7ff;color:#5b21b6}.src-rx{background:#dff5f2;color:#0f766e}.src-img{background:#eceff3;color:#334155}
+.pill.crit{background:var(--critical);color:#fff}
+.pill.warn{background:var(--warning-bg);color:var(--warning);border:1px solid #e9b872}
+.pill.abn{background:var(--warning-bg);color:var(--warning);border:1px solid #e9b872}
+.pill.ok{background:var(--ok-bg);color:#166534}
+.pill.neutral{background:#eceff3;color:#334155}
+.pill.act{background:#e0ecff;color:#1e40af}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:.2rem .55rem;margin:.15rem .25rem .15rem 0;background:#fafbfc}
+.chip.severe{background:var(--critical-bg);border-color:#f0b4b4;color:#7f1d1d;font-weight:600}
+.tabs{display:flex;gap:.25rem;flex-wrap:wrap;border-bottom:2px solid var(--border);margin-bottom:1rem}
+.tabs a[role=tab]{padding:.55rem .9rem;text-decoration:none;color:var(--text);border-radius:8px 8px 0 0;font-weight:600;border:1px solid transparent;margin-bottom:-2px}
+.tabs a[role=tab]:hover{background:#eef3fb}
+.tabs a[aria-selected=true]{background:var(--surface);border-color:var(--border);border-bottom:2px solid var(--primary);color:var(--primary)}
+.tabs a.restricted{color:var(--muted)}
+.banner-crit{background:var(--critical-bg);border:1px solid #f0b4b4;border-left:6px solid var(--critical);color:#7f1d1d;padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;font-weight:600}
+.banner-crit .grow{flex:1;min-width:200px}
+.locked{background:#f3f4f6;border:1px dashed #9aa5b4;border-radius:8px;padding:.8rem 1rem;color:#374151}
+.alert-card{border-left:6px solid var(--warning);}
+.alert-card.critical{border-left-color:var(--critical)}
+.alert-card.acked{background:#f3f4f6;border-left-color:#9aa5b4} /* no opacity: keeps text AA */
+.alert-card .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem;font-size:.87rem;color:var(--muted)}
+.filters{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;align-items:end}
+.filters>div{min-width:150px;flex:1}
+.err{color:var(--critical);font-weight:600;margin:.5rem 0}
+.info{background:#eef3fb;border:1px solid #c9d8f0;border-radius:8px;padding:.6rem .85rem;margin-bottom:1rem}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.4rem 1.25rem;margin-top:.5rem}
+.kv dt{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kv dd{margin:0 0 .25rem;font-weight:600}
+ul.plain{margin:0;padding-left:1.1rem}
+details{margin-top:.75rem}summary{cursor:pointer;font-weight:600}
+pre.raw{background:#0f172a;color:#e2e8f0;padding:.75rem;border-radius:8px;overflow:auto;max-height:280px;font-size:.78rem;margin:.3rem 0 .8rem}
+/* 5 view specific */
+.login-wrap{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.login-card{width:100%;max-width:560px}
+.login-card form>div{margin-bottom:.8rem}
+.demo-accts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+.demo-accts button{text-align:left;display:block;border:1px solid var(--border);background:#fafbfc;border-radius:8px;padding:.6rem;cursor:pointer}
+.demo-accts button:hover{background:#eef3fb}
+.demo-accts b{display:block}
+.tests{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.tests button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:.45rem .7rem;cursor:pointer;text-align:left}
+.tests button[aria-pressed=true]{border-color:var(--primary);background:#e0ecff;box-shadow:inset 0 0 0 1px var(--primary)}
+.tests .tv{display:block;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.tile{border:1px solid var(--border);border-radius:8px;padding:.5rem .6rem;background:#fafbfc}
+.tile .tn{font-size:.82rem;color:var(--muted)}
+.tile .tv{font-size:1.1rem;font-weight:700}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:.5rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
+.pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:.4rem}
+.pipeline .box{border:1px solid #9aa5b4;background:#fff;border-radius:8px;padding:.5rem .7rem;font-weight:600;font-size:.9rem;flex:1;min-width:120px;text-align:center}
+.pipeline .arr{align-self:center;font-size:1.3rem;color:var(--muted)}
+.stat-big{font-size:1.5rem;font-weight:700}
+/* 6 media */
+@media (max-width:900px){.shell{flex-direction:column}.sidebar{width:auto;border-right:0;border-bottom:1px solid var(--border);padding:.4rem}.sidebar ul{flex-direction:row;flex-wrap:wrap}main{padding:1rem}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}.demo-accts{grid-template-columns:1fr}.app-header{padding:.5rem .75rem}.header-right{margin-left:0;width:100%}.tabs a[role=tab]{padding:.45rem .6rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="demo-banner" role="note">DEMO ONLY — fictional data, simulated login, no real authentication or PHI.</div>
+<div id="app"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<noscript><p style="padding:1rem">This demo requires JavaScript.</p></noscript>
+<script>
+'use strict';
+/* ===== 0 CONFIG ===== */
+const DEMO_TODAY = new Date('2026-11-20T12:00:00');
+const IDLE_MS = 15 * 60 * 1000;
+const SOURCES = {
+  EHR: { label: 'EHR', name: 'Connect EHR (visits/notes)', cls: 'src-ehr' },
+  LAB: { label: 'LAB', name: 'Provincial Lab LIS', cls: 'src-lab' },
+  RX: { label: 'RX', name: 'Community Pharmacy Network', cls: 'src-rx' },
+  IMG: { label: 'IMG', name: 'PACS / Radiology RIS', cls: 'src-img' }
+};
+const SYS_ORDER = ['EHR', 'LAB', 'RX', 'IMG'];
+const LAB_CATALOG = {
+  K: { code: 'K', name: 'Potassium', unit: 'mmol/L', refLow: 3.5, refHigh: 5.0, critLow: 2.8, critHigh: 6.0, aliases: ['K', 'POT', 'K+'] },
+  NA: { code: 'NA', name: 'Sodium', unit: 'mmol/L', refLow: 135, refHigh: 145, critLow: 120, critHigh: 160, aliases: ['NA', 'SOD'] },
+  CREA: { code: 'CREA', name: 'Creatinine', unit: 'µmol/L', refLow: 50, refHigh: 110, critLow: null, critHigh: 400, aliases: ['CREAT', 'CRE'] },
+  EGFR: { code: 'EGFR', name: 'eGFR', unit: 'mL/min/1.73m²', refLow: 60, refHigh: 120, critLow: null, critHigh: null, aliases: ['GFR', 'EGFR'] },
+  HGB: { code: 'HGB', name: 'Hemoglobin', unit: 'g/L', refLow: 120, refHigh: 160, critLow: 70, critHigh: 200, aliases: ['HB', 'HGB'] },
+  GLU: { code: 'GLU', name: 'Glucose (random)', unit: 'mmol/L', refLow: 3.9, refHigh: 11.0, critLow: 2.5, critHigh: 25, aliases: ['GLU', 'GLUC'] },
+  A1C: { code: 'A1C', name: 'Hemoglobin A1c', short: 'HbA1c', unit: '%', refLow: 4.0, refHigh: 6.0, critLow: null, critHigh: null, aliases: ['HBA1C', 'A1C'] },
+  INR: { code: 'INR', name: 'INR', unit: 'ratio', refLow: 0.9, refHigh: 1.2, critLow: null, critHigh: 4.5, aliases: ['INR', 'PTINR'] }
+};
+const LAB_ORDER = ['K', 'NA', 'CREA', 'EGFR', 'HGB', 'GLU', 'A1C', 'INR'];
+const DRUG_CLASS = { amoxicillin: 'penicillin', 'amoxicillin-clavulanate': 'penicillin', penicillin: 'penicillin', cephalexin: 'cephalosporin', 'sulfamethoxazole-trimethoprim': 'sulfonamide', ibuprofen: 'nsaid', naproxen: 'nsaid', 'acetylsalicylic acid': 'nsaid', codeine: 'opioid', morphine: 'opioid' };
+const ALLERGY_CLASS = { penicillin: 'penicillin', penicillins: 'penicillin', amoxicillin: 'penicillin', 'sulfa drugs': 'sulfonamide', sulfonamides: 'sulfonamide', nsaids: 'nsaid', ibuprofen: 'nsaid', asa: 'nsaid', codeine: 'opioid', latex: 'latex', peanuts: 'food' };
+const MONITORING_RULES = [{ drug: 'warfarin', lab: 'INR', maxDays: 30 }, { drug: 'metformin', lab: 'A1C', maxDays: 180 }, { drug: 'ramipril', lab: 'K', maxDays: 180 }];
+const RULE_LABEL = { CRIT_LAB: 'Critical lab', ALLERGY_MED: 'Allergy conflict', OVERDUE_IMAGING: 'Imaging follow-up overdue', OVERDUE_MONITORING: 'Monitoring overdue' };
+const FLAG_WORD = { N: 'Normal', H: 'High', L: 'Low', HH: 'Critical high', LL: 'Critical low' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/* ===== 7 UTILITIES (defined early; used by data layer) ===== */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function parseISODate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '-' + m[2] + '-' + m[3] : ''; }
+function parseDMY(s) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+function parseMDY(s) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || '')); return m ? m[3] + '-' + m[1] + '-' + m[2] : ''; }
+function parseDotted(s) { const m = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(String(s || '')); return m ? m[1] + '-' + m[2] + '-' + m[3] : ''; }
+function parseCompactDateTime(s) { const m = /^(\d{4})(\d{2})(\d{2})\s+(\d{2})(\d{2})$/.exec(String(s || '')); return m ? m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] : ''; }
+function normPHN(v) { const d = String(v || '').replace(/\D/g, '').slice(-9); return d.length === 9 ? d : ''; }
+function stripAccents(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function normName(s) { return stripAccents(s).toUpperCase().replace(/[^A-Z\s]/g, '').replace(/\s+/g, ' ').trim(); }
+function cap(s) { return String(s || '').toLowerCase().replace(/(^|[\s'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+function splitLisName(n) { // "CHEN, MARGARET A"
+  const parts = String(n || '').split(','); const family = (parts[0] || '').trim(); const g = (parts[1] || '').trim().split(/\s+/).filter(Boolean);
+  return { family: cap(family), given: cap(g[0] || ''), middle: cap(g.slice(1).join(' ')) };
+}
+function splitGivenFirst(n) { // "Margaret A. Chen"
+  const t = String(n || '').trim().split(/\s+/).filter(Boolean);
+  if (t.length < 2) return { given: '', middle: '', family: t[0] || '' };
+  return { given: t[0], middle: t.slice(1, -1).join(' ').replace(/\./g, ''), family: t[t.length - 1] };
+}
+function normSex(v, system) {
+  const s = String(v == null ? '' : v).trim().toUpperCase();
+  if (system === 'RX') return s === '1' ? 'M' : s === '2' ? 'F' : 'U';
+  if (s === 'M' || s === 'MALE') return 'M';
+  if (s === 'F' || s === 'FEMALE') return 'F';
+  return 'U';
+}
+function toDate(iso) { return new Date(iso.length === 10 ? iso + 'T12:00:00' : iso); }
+function daysBetween(a, b) { return Math.round((toDate(a) - toDate(b)) / 864e5); } // a - b in days
+function todayISO() { return DEMO_TODAY.getFullYear() + '-' + pad2(DEMO_TODAY.getMonth() + 1) + '-' + pad2(DEMO_TODAY.getDate()); }
+function ageOn(dob, ref) { const d = toDate(dob), r = ref || DEMO_TODAY; let a = r.getFullYear() - d.getFullYear(); if (r.getMonth() < d.getMonth() || (r.getMonth() === d.getMonth() && r.getDate() < d.getDate())) a--; return a; }
+function fmtDate(iso) { if (!iso) return '—'; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso); return m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : iso; }
+function fmtDateTime(iso) { return iso && iso.length > 10 ? fmtDate(iso) + ' ' + iso.slice(11, 16) : fmtDate(iso); }
+function fmtShort(ms) { const d = new Date(ms); return MONTHS[d.getMonth()] + ' ' + d.getDate() + " '" + String(d.getFullYear()).slice(2); }
+function fmtPHN(p) { return p && p.length === 9 ? p.slice(0, 5) + '-' + p.slice(5) : (p || '—'); }
+function fmtLocal(ms) { const d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+function debounce(fn, ms) { let t; return function () { const a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
+function srcBadge(s) { const x = SOURCES[s]; return x ? '<span class="badge ' + x.cls + '" title="' + esc(x.name) + '">' + x.label + '</span>' : ''; }
+function flagPill(f) { const w = FLAG_WORD[f] || f; if (f === 'N') return '<span class="pill ok">Normal</span>'; if (f === 'HH' || f === 'LL') return '<span class="pill crit">' + w + ' (' + f + ')</span>'; return '<span class="pill abn">' + w + ' (' + f + ')</span>'; }
+function sevPill(s) { return s === 'critical' ? '<span class="pill crit">CRITICAL</span>' : '<span class="pill warn">WARNING</span>'; }
+function announce(msg) { if (typeof document === 'undefined') return; const l = document.getElementById('live'); if (l) { l.textContent = ''; setTimeout(function () { l.textContent = msg; }, 30); } }
+function lc(s) { return String(s || '').toLowerCase(); }
+function titleCaseDrug(s) { return String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1).toLowerCase(); }
+
+/* ===== 1 RAW SOURCE DATA ===== */
+function lisSeries(pid, ptName, birth, sex, hc, testCode, units, pts) {
+  return pts.map(function (p, i) { return { lab_pid: pid, pt_name: ptName, birth: birth, sex: sex, hc_num: hc, accession: 'ACC-' + pid + '-' + testCode + '-' + (i + 1), test_code: testCode, value: String(p[1]), units: units, collected: p[0], src_flag: '' }; });
+}
+const EHR_RAW = [
+  { mrn: 'EHR-100234', name: { family: 'Chen', given: ['Margaret', 'Ann'] }, birthDate: '1958-03-14', gender: 'female', phn: '98765-4321', telecom: '403-555-0142', address: { line: '12 Elbow Dr SW', city: 'Calgary', prov: 'AB', postal: 'T2S 1A1' },
+    problems: ['Chronic kidney disease stage 3', 'Hypertension'], allergies: [],
+    encounters: [
+      { encId: 'V-88121', date: '2026-10-02', class: 'Outpatient', dept: 'Nephrology Clinic', provider: 'Dr. A. Singh', reason: 'CKD follow-up', note: 'Fatigue and mild ankle swelling. BP 148/88. Renal labs trending worse; repeat bloods drawn. Review diet and fluid advice.' },
+      { encId: 'V-87012', date: '2026-06-02', class: 'Outpatient', dept: 'Nephrology Clinic', provider: 'Dr. A. Singh', reason: 'CKD follow-up', note: 'Stable symptoms. Medication adherence good. Bloods ordered.' },
+      { encId: 'V-85500', date: '2025-11-14', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Annual review', note: 'Blood pressure review; discussed home monitoring.' }] },
+  { mrn: 'EHR-100301', name: { family: 'Whitehorse', given: ['Daniel'] }, birthDate: '1971-07-02', gender: 'male', phn: '41290-8376', telecom: '780-555-0177', address: { line: '4408 107 St NW', city: 'Edmonton', prov: 'AB', postal: 'T6J 2P4' },
+    problems: ['Atrial fibrillation', 'Long-term anticoagulation'], allergies: [],
+    encounters: [
+      { encId: 'V-90100', date: '2026-11-12', class: 'Outpatient', dept: 'Anticoagulation Clinic', provider: 'Dr. A. Singh', reason: 'INR check', note: 'Reports nosebleeds this week. INR drawn; awaiting result.' },
+      { encId: 'V-89004', date: '2026-10-05', class: 'Outpatient', dept: 'Anticoagulation Clinic', provider: 'Dr. A. Singh', reason: 'INR check', note: 'Dose unchanged. Next INR in 4 weeks.' },
+      { encId: 'V-86650', date: '2026-02-18', class: 'Outpatient', dept: 'Cardiology', provider: 'Dr. M. Haddad', reason: 'AFib follow-up', note: 'Rate controlled. Echo reviewed.' }] },
+  { mrn: 'EHR-100417', name: { family: 'Sharma', given: ['Priya'] }, birthDate: '1985-01-22', gender: 'female', phn: '551203987', telecom: '403-555-0111', address: { line: '77 Gaetz Ave', city: 'Red Deer', prov: 'AB', postal: 'T4N 3Y7' },
+    problems: ['Sinusitis (acute)'], allergies: [{ substance: 'Penicillin', reaction: 'Anaphylaxis', severity: 'severe' }],
+    encounters: [
+      { encId: 'V-91002', date: '2026-11-16', class: 'Walk-in', dept: 'Walk-in Clinic', provider: 'Dr. T. Nguyen', reason: 'Sinus pain and congestion', note: 'Seen at walk-in; allergy history not reviewed at time of prescribing.' },
+      { encId: 'V-88800', date: '2026-03-04', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Annual physical', note: 'Healthy. Penicillin anaphylaxis documented.' },
+      { encId: 'V-84310', date: '2025-09-12', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Vaccination', note: 'Influenza vaccine given.' }] },
+  { mrn: 'EHR-100522', name: { family: 'Tremblay', given: ['Luc'] }, birthDate: '1954-11-30', gender: 'male', phn: '330781456', telecom: '403-555-0198', address: { line: '920 6 Ave S', city: 'Lethbridge', prov: 'AB', postal: 'T1J 1A6' },
+    problems: ['COPD', 'Pulmonary nodule (right upper lobe)'], allergies: [],
+    encounters: [
+      { encId: 'V-90500', date: '2026-08-11', class: 'Outpatient', dept: 'Respiratory Clinic', provider: 'Dr. S. Park', reason: 'COPD review', note: 'Spirometry stable. Inhaler technique reviewed.' },
+      { encId: 'V-87700', date: '2026-04-03', class: 'Outpatient', dept: 'Respiratory Clinic', provider: 'Dr. S. Park', reason: 'Imaging result review', note: 'CT result discussed; follow-up imaging advised.' },
+      { encId: 'V-83100', date: '2025-10-15', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Cough', note: 'Chest X-ray ordered.' }] },
+  { mrn: 'EHR-100588', name: { family: 'Cardinal', given: ['Aiyana'] }, birthDate: '1991-05-09', gender: 'female', phn: '604917283', telecom: '780-555-0123', address: { line: '305 Franklin Ave', city: 'Fort McMurray', prov: 'AB', postal: 'T9H 2J6' },
+    problems: ['Type 1 diabetes mellitus'], allergies: [],
+    encounters: [
+      { encId: 'V-91210', date: '2026-11-10', class: 'Emergency', dept: 'Emergency Department', provider: 'Dr. L. Wong', reason: 'Dizziness and sweating', note: 'Presented with symptoms of low blood sugar; treated and observed.' },
+      { encId: 'V-89400', date: '2026-08-14', class: 'Outpatient', dept: 'Diabetes Clinic', provider: 'Dr. K. Morin', reason: 'Diabetes review', note: 'Insulin plan adjusted.' }] },
+  { mrn: 'EHR-100611', name: { family: 'Nilsson', given: ['Sven', 'Erik'] }, birthDate: '1966-02-17', gender: 'male', phn: '71842-0695', telecom: '403-555-0166', address: { line: '1530 Dunmore Rd SE', city: 'Medicine Hat', prov: 'AB', postal: 'T1A 1Z1' },
+    problems: ['Type 2 diabetes mellitus', 'Hyperlipidemia'], allergies: [],
+    encounters: [
+      { encId: 'V-90311', date: '2026-03-10', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Diabetes review', note: 'A1c improved. Continue current plan; recheck in 3-6 months.' },
+      { encId: 'V-86001', date: '2025-12-02', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Diabetes review', note: 'Foot exam normal.' }] },
+  { mrn: 'EHR-100702', name: { family: 'MacLeod', given: ['Grace'] }, birthDate: '1946-08-05', gender: 'female', phn: '246803579', telecom: '403-555-0134', address: { line: '88 Spring Creek Dr', city: 'Canmore', prov: 'AB', postal: 'T1W 2X9' },
+    problems: ['Anemia (under investigation)', 'Osteoarthritis'], allergies: [{ substance: 'Latex', reaction: 'Contact dermatitis', severity: 'moderate' }],
+    encounters: [
+      { encId: 'V-90900', date: '2026-11-04', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. H. Lindqvist', reason: 'Fatigue and pallor', note: 'Labs ordered urgently. Imaging requested.' },
+      { encId: 'V-88500', date: '2026-09-05', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. H. Lindqvist', reason: 'Follow-up bloods', note: 'Hemoglobin falling; investigation planned.' },
+      { encId: 'V-86100', date: '2026-06-10', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. H. Lindqvist', reason: 'Joint pain review', note: 'Pain management discussed.' }] },
+  { mrn: 'EHR-100815', name: { family: 'Alvarez', given: ['Mateo'] }, birthDate: '1997-12-12', gender: 'male', phn: '859302147', telecom: '403-555-0155', address: { line: '2210 17 Ave SW', city: 'Calgary', prov: 'AB', postal: 'T2T 0E9' },
+    problems: [], allergies: [],
+    encounters: [{ encId: 'V-91100', date: '2026-09-21', class: 'Outpatient', dept: 'Primary Care', provider: 'Dr. R. Bell', reason: 'Routine check-up', note: 'No concerns. Bloods normal.' }] },
+  { mrn: 'EHR-200877', name: { family: 'Nilsson', given: ['Sven'] }, birthDate: '1966-02-17', gender: 'male', phn: '718 420 695', telecom: '', address: { line: '', city: 'Medicine Hat', prov: 'AB', postal: '' },
+    problems: ['Type 2 diabetes mellitus'], allergies: [],
+    encounters: [{ encId: 'V-92001', date: '2026-09-22', class: 'Outpatient', dept: 'Podiatry', provider: 'Dr. E. Yu', reason: 'Foot care', note: 'Routine nail care; no lesions.' }] }
+];
+const LIS_RAW = [].concat(
+  lisSeries('LB-55821', 'CHEN, MARGARET A', '14/03/1958', 'F', '987654321', 'POT', 'mmol/L', [['20260602 0900', 4.6], ['20260801 0830', 5.2], ['20260915 0815', 5.8], ['20261002 0830', 6.4]]),
+  lisSeries('LB-55821', 'CHEN, MARGARET A', '14/03/1958', 'F', '987654321', 'CREAT', 'umol/L', [['20260602 0900', 140], ['20260801 0830', 190], ['20261002 0830', 240]]),
+  lisSeries('LB-55821', 'CHEN, MARGARET A', '14/03/1958', 'F', '987654321', 'GFR', 'mL/min/1.73m2', [['20260602 0900', 41], ['20260801 0830', 31], ['20261002 0830', 24]]),
+  lisSeries('LB-60412', 'WHITEHORSE, DANIEL', '02/07/1971', 'M', '', 'PTINR', 'ratio', [['20260901 0900', 2.4], ['20261005 0830', 3.1], ['20261112 0845', 5.1]]),
+  lisSeries('LB-60412', 'WHITEHORSE, DANIEL', '02/07/1971', 'M', '', 'HB', 'g/L', [['20260901 0900', 148], ['20261005 0830', 145], ['20261112 0845', 142]]),
+  lisSeries('LB-70233', 'SHARMA, PRIYA', '22/01/1985', 'F', '551203987', 'GLUC', 'mmol/L', [['20250912 0930', 5.2], ['20260304 0900', 4.9], ['20260304 0905', 5.4]]),
+  lisSeries('LB-70233', 'SHARMA, PRIYA', '22/01/1985', 'F', '551203987', 'SOD', 'mmol/L', [['20250912 0930', 139], ['20260304 0900', 140], ['20261116 1400', 138]]),
+  lisSeries('LB-70233', 'SHARMA, PRIYA', '22/01/1985', 'F', '551203987', 'HB', 'g/L', [['20250912 0930', 132], ['20260304 0900', 135], ['20261116 1400', 130]]),
+  lisSeries('LB-81340', 'TREMBLAY, LUC', '30/11/1954', 'M', '330781456', 'SOD', 'mmol/L', [['20251015 1000', 140], ['20260403 0900', 138], ['20260811 0915', 141]]),
+  lisSeries('LB-81340', 'TREMBLAY, LUC', '30/11/1954', 'M', '330781456', 'HGB', 'g/L', [['20251015 1000', 150], ['20260403 0900', 148], ['20260811 0915', 151]]),
+  lisSeries('LB-81340', 'TREMBLAY, LUC', '30/11/1954', 'M', '330781456', 'GLU', 'mmol/L', [['20251015 1000', 5.6], ['20260403 0900', 6.1], ['20260811 0915', 5.9]]),
+  lisSeries('LB-92001', 'CARDINAL, AIYANA', '09/05/1991', 'F', '604917283', 'GLU', 'mmol/L', [['20260705 0900', 8.1], ['20260918 1030', 12.4], ['20261110 1615', 2.2]]),
+  lisSeries('LB-92001', 'CARDINAL, AIYANA', '09/05/1991', 'F', '604917283', 'HBA1C', '%', [['20260202 0800', 8.9], ['20260511 0800', 8.1], ['20260814 0830', 7.4]]),
+  lisSeries('LB-33710', 'NILSSON, SVEN E', '17/02/1966', 'M', '718420695', 'HBA1C', '%', [['20250912 0800', 7.4], ['20251202 0815', 7.1], ['20260310 0820', 6.9]]),
+  lisSeries('LB-33710', 'NILSSON, SVEN E', '17/02/1966', 'M', '718420695', 'GLU', 'mmol/L', [['20250912 0800', 7.8], ['20251202 0815', 8.2], ['20260310 0820', 7.5]]),
+  lisSeries('LB-33710', 'NILSSON, SVEN E', '17/02/1966', 'M', '718420695', 'CREAT', 'umol/L', [['20250912 0800', 88], ['20251202 0815', 92], ['20260310 0820', 95]]),
+  lisSeries('LB-14877', 'MACLEOD, GRACE', '05/08/1946', 'F', '246803579', 'HB', 'g/L', [['20260610 0900', 102], ['20260905 0850', 88], ['20261104 0840', 68]]),
+  lisSeries('LB-14877', 'MACLEOD, GRACE', '05/08/1946', 'F', '246803579', 'CREAT', 'umol/L', [['20260610 0900', 78], ['20260905 0850', 82], ['20261104 0840', 85]]),
+  lisSeries('LB-14877', 'MACLEOD, GRACE', '05/08/1946', 'F', '246803579', 'POT', 'mmol/L', [['20260610 0900', 4.2], ['20260905 0850', 4.4], ['20261104 0840', 4.3]]),
+  lisSeries('LB-40555', 'ALVAREZ, MATEO', '12/12/1997', 'M', '859302147', 'HB', 'g/L', [['20250921 0900', 152], ['20260321 0900', 150], ['20260921 0900', 154]]),
+  lisSeries('LB-40555', 'ALVAREZ, MATEO', '12/12/1997', 'M', '859302147', 'GLU', 'mg/dL', [['20250921 0900', 90], ['20260321 0900', 96], ['20260921 0900', 88]]),
+  lisSeries('LB-40555', 'ALVAREZ, MATEO', '12/12/1997', 'M', '859302147', 'NA', 'mmol/L', [['20250921 0900', 139], ['20260321 0900', 141], ['20260921 0900', 140]]),
+  lisSeries('LB-99001', 'SMITH, JORDAN', '01/01/1980', 'M', '', 'GLU', 'mmol/L', [['20261105 1100', 6.3]])
+);
+const RX_RAW = [
+  { rx_patient_id: 'PH-7781', first: 'Margaret', last: 'Chen', dob: '03/14/1958', sex: '2', phn: '987 654 321', allergies: [{ agent: 'Sulfa drugs', reaction: 'Rash', sev: 'moderate' }],
+    dispenses: [{ din: '02221829', drug: 'Ramipril', strength: '5 mg', route: 'PO', sig: 'Once daily', start: '01/15/2024', prescriber: 'Dr. A. Singh', status: 'A' }, { din: '00613215', drug: 'Spironolactone', strength: '25 mg', route: 'PO', sig: 'Once daily', start: '06/02/2026', prescriber: 'Dr. A. Singh', status: 'A' }] },
+  { rx_patient_id: 'PH-7790', first: 'Dan', last: 'Whitehorse', dob: '07/02/1971', sex: '1', phn: '', allergies: [],
+    dispenses: [{ din: '02242928', drug: 'Warfarin', strength: '5 mg', route: 'PO', sig: 'Once daily in the evening', start: '03/10/2025', prescriber: 'Dr. A. Singh', status: 'A' }, { din: '02246897', drug: 'Metoprolol', strength: '50 mg', route: 'PO', sig: 'Twice daily', start: '03/10/2025', prescriber: 'Dr. M. Haddad', status: 'A' }] },
+  { rx_patient_id: 'PH-7802', first: 'Priya', last: 'Sharma', dob: '01/22/1985', sex: '2', phn: '551 203 987', allergies: [{ agent: 'Penicillins', reaction: 'Anaphylaxis', sev: 'severe' }],
+    dispenses: [{ din: '02230250', drug: 'Amoxicillin', strength: '500 mg', route: 'PO', sig: 'Three times daily for 10 days', start: '11/16/2026', prescriber: 'Dr. T. Nguyen', status: 'A' }, { din: '00506052', drug: 'Ibuprofen', strength: '200 mg', route: 'PO', sig: 'As needed', start: '03/04/2025', prescriber: 'Dr. R. Bell', status: 'D' }] },
+  { rx_patient_id: 'PH-7815', first: 'Luc', last: 'Tremblay', dob: '11/30/1954', sex: '1', phn: '330 781 456', allergies: [],
+    dispenses: [{ din: '02246792', drug: 'Tiotropium', strength: '18 mcg', route: 'Inhaled', sig: 'Once daily', start: '04/03/2026', prescriber: 'Dr. S. Park', status: 'A' }, { din: '02241497', drug: 'Salbutamol', strength: '100 mcg', route: 'Inhaled', sig: 'As needed', start: '10/15/2025', prescriber: 'Dr. R. Bell', status: 'A' }] },
+  { rx_patient_id: 'PH-7833', first: 'Aiyana', last: 'Cardinal', dob: '05/09/1991', sex: '2', phn: '604 917 283', allergies: [],
+    dispenses: [{ din: '02245689', drug: 'Insulin glargine', strength: '20 units', route: 'SC', sig: 'Once daily at bedtime', start: '08/14/2026', prescriber: 'Dr. K. Morin', status: 'A' }, { din: '02244353', drug: 'Insulin lispro', strength: '6 units', route: 'SC', sig: 'With meals', start: '08/14/2026', prescriber: 'Dr. K. Morin', status: 'A' }] },
+  { rx_patient_id: 'PH-7850', first: 'Sven', last: 'Nilsson', dob: '02/17/1966', sex: '1', phn: '718-420-695', allergies: [],
+    dispenses: [{ din: '02230898', drug: 'Metformin', strength: '1000 mg', route: 'PO', sig: 'Twice daily with meals', start: '05/20/2024', prescriber: 'Dr. R. Bell', status: 'A' }, { din: '02247824', drug: 'Atorvastatin', strength: '20 mg', route: 'PO', sig: 'Once daily', start: '05/20/2024', prescriber: 'Dr. R. Bell', status: 'A' }] },
+  { rx_patient_id: 'PH-7866', first: 'Grace', last: 'MacLeod', dob: '08/05/1946', sex: '2', phn: '246 803 579', allergies: [],
+    dispenses: [{ din: '00600946', drug: 'Naproxen', strength: '500 mg', route: 'PO', sig: 'Twice daily', start: '06/10/2026', prescriber: 'Dr. H. Lindqvist', status: 'A' }, { din: '02402041', drug: 'Pantoprazole', strength: '40 mg', route: 'PO', sig: 'Once daily', start: '06/10/2026', prescriber: 'Dr. H. Lindqvist', status: 'A' }] },
+  { rx_patient_id: 'PH-7871', first: 'Mateo', last: 'Alvarez', dob: '12/12/1997', sex: '1', phn: '859 302 147', allergies: [],
+    dispenses: [{ din: '02293404', drug: 'Cholecalciferol', strength: '1000 IU', route: 'PO', sig: 'Once daily', start: '01/08/2026', prescriber: 'Dr. R. Bell', status: 'A' }] }
+];
+const PACS_RAW = [
+  { pacs_id: 'IMG-0042', patient: 'Margaret A. Chen', dob: '1958.03.14', sex: 'F', phn: 'AB987654321', study_uid: '1.2.840.9.1001', modality: 'US', body_part: 'Kidneys', study_date: '2026.09.15', status: 'FINAL', impression: 'Bilateral small echogenic kidneys consistent with chronic medical renal disease. No hydronephrosis.', followup_due: '' },
+  { pacs_id: 'IMG-0051', patient: 'Daniel Whitehorse', dob: '1971.07.02', sex: 'M', phn: 'AB412908376', study_uid: '1.2.840.9.1002', modality: 'ECHO', body_part: 'Heart', study_date: '2026.02.18', status: 'FINAL', impression: 'Preserved ejection fraction. Mild left atrial enlargement.', followup_due: '' },
+  { pacs_id: 'IMG-0067', patient: 'Luc Tremblay', dob: '1954.11.30', sex: 'M', phn: 'AB330781456', study_uid: '1.2.840.9.1003', modality: 'CT', body_part: 'Chest', study_date: '2026.04.01', status: 'FINAL', impression: '6 mm nodule in the right upper lobe, follow-up CT in 6 months.', followup_due: '2026.10.01' },
+  { pacs_id: 'IMG-0067', patient: 'Luc Tremblay', dob: '1954.11.30', sex: 'M', phn: 'AB330781456', study_uid: '1.2.840.9.1004', modality: 'XR', body_part: 'Chest', study_date: '2025.10.15', status: 'FINAL', impression: 'Hyperinflation consistent with COPD. Possible right upper lobe opacity; CT recommended.', followup_due: '' },
+  { pacs_id: 'IMG-0083', patient: 'Grace MacLeod', dob: '1946.08.05', sex: 'F', phn: 'AB246803579', study_uid: '1.2.840.9.1005', modality: 'CT', body_part: 'Abdomen', study_date: '2026.11.06', status: 'PENDING', impression: '', followup_due: '' },
+  { pacs_id: 'IMG-0083', patient: 'Grace MacLeod', dob: '1946.08.05', sex: 'F', phn: 'AB246803579', study_uid: '1.2.840.9.1006', modality: 'XR', body_part: 'Knee', study_date: '2026.06.10', status: 'FINAL', impression: 'Moderate tricompartmental osteoarthritis.', followup_due: '' }
+];
+
+/* ===== 2 NORMALIZATION ===== */
+function lookupLabCat(code) {
+  const c = String(code || '').toUpperCase().trim();
+  for (let i = 0; i < LAB_ORDER.length; i++) { const e = LAB_CATALOG[LAB_ORDER[i]]; if (e.code === c || e.aliases.indexOf(c) >= 0) return e; }
+  return null;
+}
+function computeFlag(v, cat) {
+  if (cat.critHigh != null && v > cat.critHigh) return 'HH';
+  if (cat.critLow != null && v < cat.critLow) return 'LL';
+  if (v > cat.refHigh) return 'H';
+  if (v < cat.refLow) return 'L';
+  return 'N';
+}
+function normalizeLab(row) {
+  const cat = lookupLabCat(row.test_code); if (!cat) return null;
+  let v = parseFloat(row.value); if (isNaN(v)) return null;
+  if (cat.code === 'GLU' && /mg\/dL/i.test(row.units)) v = Math.round(v / 18.016 * 10) / 10;
+  return { id: row.accession, code: cat.code, name: cat.name, value: v, unit: cat.unit, refLow: cat.refLow, refHigh: cat.refHigh, flag: computeFlag(v, cat), datetime: parseCompactDateTime(row.collected), source: 'LAB', sourceId: row.accession };
+}
+function allergyCls(sub) { const k = lc(sub); return ALLERGY_CLASS[k] || k; }
+function mapEHR(r) {
+  const g = r.name.given || [];
+  const addr = r.address ? [r.address.line, r.address.city, r.address.prov, r.address.postal].filter(Boolean).join(', ') : '';
+  return { system: 'EHR', sourceId: r.mrn, given: g[0] || '', middle: g.slice(1).join(' '), family: r.name.family, dob: parseISODate(r.birthDate), sex: normSex(r.gender, 'EHR'), phn: normPHN(r.phn), raw: r,
+    payload: { phone: r.telecom || '', address: addr,
+      problems: (r.problems || []).map(function (t) { return { text: t, source: 'EHR' }; }),
+      encounters: (r.encounters || []).map(function (e) { return { id: e.encId, date: parseISODate(e.date), type: e.class, dept: e.dept, provider: e.provider, reason: e.reason, note: e.note, source: 'EHR' }; }),
+      allergies: (r.allergies || []).map(function (a) { return { substance: a.substance, cls: allergyCls(a.substance), reaction: a.reaction, severity: a.severity, sources: ['EHR'] }; }) } };
+}
+function mapLIS(rows) {
+  const groups = {}, order = [];
+  rows.forEach(function (r) { if (!groups[r.lab_pid]) { groups[r.lab_pid] = []; order.push(r.lab_pid); } groups[r.lab_pid].push(r); });
+  return order.map(function (pid) {
+    const rs = groups[pid], f = rs[0], nm = splitLisName(f.pt_name);
+    return { system: 'LAB', sourceId: pid, given: nm.given, middle: nm.middle, family: nm.family, dob: parseDMY(f.birth), sex: normSex(f.sex, 'LAB'), phn: normPHN(f.hc_num), raw: rs, rawCount: rs.length,
+      payload: { labs: rs.map(normalizeLab).filter(Boolean) } };
+  });
+}
+function mapRX(r) {
+  return { system: 'RX', sourceId: r.rx_patient_id, given: r.first, middle: '', family: r.last, dob: parseMDY(r.dob), sex: normSex(r.sex, 'RX'), phn: normPHN(r.phn), raw: r,
+    payload: {
+      allergies: (r.allergies || []).map(function (a) { return { substance: cap(a.agent), cls: allergyCls(a.agent), reaction: a.reaction, severity: a.sev, sources: ['RX'] }; }),
+      meds: (r.dispenses || []).map(function (d) { return { id: 'RX-' + d.din + '-' + parseMDY(d.start), din: d.din, drug: d.drug, dose: d.strength, route: d.route, freq: d.sig, start: parseMDY(d.start), prescriber: d.prescriber, active: d.status === 'A', source: 'RX' }; }) } };
+}
+function mapPACS(rows) {
+  const groups = {}, order = [];
+  rows.forEach(function (r) { if (!groups[r.pacs_id]) { groups[r.pacs_id] = []; order.push(r.pacs_id); } groups[r.pacs_id].push(r); });
+  return order.map(function (pid) {
+    const rs = groups[pid], f = rs[0], nm = splitGivenFirst(f.patient);
+    return { system: 'IMG', sourceId: pid, given: nm.given, middle: nm.middle, family: nm.family, dob: parseDotted(f.dob), sex: normSex(f.sex, 'IMG'), phn: normPHN(f.phn), raw: rs, rawCount: rs.length,
+      payload: { imaging: rs.map(function (s) { return { id: s.study_uid, date: parseDotted(s.study_date), modality: s.modality, bodyPart: s.body_part, status: s.status === 'FINAL' ? 'Final' : 'Pending', impression: s.impression, followupDue: parseDotted(s.followup_due) || null, source: 'IMG' }; }) } };
+  });
+}
+
+/* ===== 3 MPI ===== */
+let PATIENTS = [], PATIENT_BY_ID = {}, UNMATCHED = [], INTEGRATION_STATS = {}, RAW_BY_PATIENT = {}, ALERTS = [];
+function matchScore(f, p) {
+  let s = 0;
+  if (normName(f.family) && normName(f.family) === normName(p.family)) s += 40;
+  if (f.dob && f.dob === p.dob) s += 40;
+  const fg = normName(f.given).split(' ')[0] || '', pg = normName(p.given).split(' ')[0] || '';
+  if (fg && fg === pg) s += 15; else if (fg && pg && fg.charAt(0) === pg.charAt(0)) s += 8;
+  if (f.sex !== 'U' && f.sex === p.sex) s += 5;
+  return s;
+}
+function findMatch(f) {
+  if (f.phn) { const p = PATIENTS.filter(function (x) { return x.phn === f.phn; })[0]; if (p) return { patient: p, method: 'PHN exact', score: 100 }; }
+  let best = null, bs = -1;
+  PATIENTS.forEach(function (p) { const s = matchScore(f, p); if (s > bs) { bs = s; best = p; } });
+  if (best && bs >= 80) return { patient: best, method: 'Name+DOB', score: bs };
+  if (best && bs >= 60) return { patient: null, candidate: best, score: bs, reason: 'Possible match – needs review' };
+  return { patient: null, candidate: null, score: Math.max(bs, 0), reason: 'No match' };
+}
+function createPatientFromEHR(f, n) {
+  const p = { id: 'MPI-' + String(n).padStart(4, '0'), given: f.given, middle: f.middle, family: f.family, display: f.family + ', ' + f.given, dob: f.dob, sex: f.sex, phn: f.phn, phone: '', address: '',
+    links: [], duplicatesMerged: [], problems: [], encounters: [], labs: [], meds: [], allergies: [], imaging: [], alerts: [] };
+  PATIENTS.push(p); PATIENT_BY_ID[p.id] = p; RAW_BY_PATIENT[p.id] = []; return p;
+}
+function mergeFragment(p, f) {
+  if (!p.phn && f.phn) p.phn = f.phn;
+  if (!p.middle && f.middle) p.middle = f.middle;
+  if (p.sex === 'U' && f.sex !== 'U') p.sex = f.sex;
+  const pl = f.payload;
+  if (!p.phone && pl.phone) p.phone = pl.phone;
+  if (!p.address && pl.address) p.address = pl.address;
+  (pl.problems || []).forEach(function (x) { if (!p.problems.some(function (y) { return lc(y.text) === lc(x.text); })) p.problems.push(x); });
+  (pl.encounters || []).forEach(function (x) { if (!p.encounters.some(function (y) { return y.id === x.id; })) p.encounters.push(x); });
+  (pl.labs || []).forEach(function (x) { if (!p.labs.some(function (y) { return y.id === x.id; })) p.labs.push(x); });
+  (pl.meds || []).forEach(function (x) { if (!p.meds.some(function (y) { return y.din === x.din && y.start === x.start; })) p.meds.push(x); });
+  (pl.imaging || []).forEach(function (x) { if (!p.imaging.some(function (y) { return y.id === x.id; })) p.imaging.push(x); });
+  (pl.allergies || []).forEach(function (x) {
+    const ex = p.allergies.filter(function (y) { return y.cls === x.cls; })[0];
+    if (ex) { x.sources.forEach(function (s) { if (ex.sources.indexOf(s) < 0) ex.sources.push(s); }); if (x.severity === 'severe') ex.severity = 'severe'; } else p.allergies.push(x);
+  });
+}
+function buildMPI() {
+  PATIENTS = []; PATIENT_BY_ID = {}; UNMATCHED = []; RAW_BY_PATIENT = {};
+  INTEGRATION_STATS = { duplicatesMerged: 0 };
+  SYS_ORDER.forEach(function (s) { INTEGRATION_STATS[s] = { raw: 0, fragments: 0, linkedPHN: 0, linkedNameDOB: 0, unmatched: 0 }; });
+  let n = 0;
+  EHR_RAW.forEach(function (rec) {
+    const f = mapEHR(rec), st = INTEGRATION_STATS.EHR; st.raw++; st.fragments++;
+    const ex = f.phn ? PATIENTS.filter(function (x) { return x.phn === f.phn; })[0] : null;
+    if (ex) {
+      mergeFragment(ex, f); ex.duplicatesMerged.push(f.sourceId); INTEGRATION_STATS.duplicatesMerged++; st.linkedPHN++;
+      ex.links.push({ system: 'EHR', sourceId: f.sourceId, method: 'PHN exact (duplicate EHR registration merged)', score: 100 });
+      RAW_BY_PATIENT[ex.id].push({ system: 'EHR', sourceId: f.sourceId, raw: rec });
+    } else {
+      const p = createPatientFromEHR(f, ++n); mergeFragment(p, f); st.linkedPHN++;
+      p.links.push({ system: 'EHR', sourceId: f.sourceId, method: 'EHR registration (seed)', score: 100 });
+      RAW_BY_PATIENT[p.id].push({ system: 'EHR', sourceId: f.sourceId, raw: rec });
+    }
+  });
+  const others = { LAB: mapLIS(LIS_RAW), RX: RX_RAW.map(mapRX), IMG: mapPACS(PACS_RAW) };
+  const rawCounts = { LAB: LIS_RAW.length, RX: RX_RAW.length, IMG: PACS_RAW.length };
+  ['LAB', 'RX', 'IMG'].forEach(function (sys) {
+    const st = INTEGRATION_STATS[sys]; st.raw = rawCounts[sys];
+    others[sys].forEach(function (f) {
+      st.fragments++;
+      const m = findMatch(f);
+      if (m.patient) {
+        mergeFragment(m.patient, f);
+        m.patient.links.push({ system: sys, sourceId: f.sourceId, method: m.method, score: m.score });
+        if (m.method === 'PHN exact') st.linkedPHN++; else st.linkedNameDOB++;
+        RAW_BY_PATIENT[m.patient.id].push({ system: sys, sourceId: f.sourceId, raw: f.raw });
+      } else {
+        st.unmatched++;
+        UNMATCHED.push({ fragment: f, reason: m.reason, candidate: m.candidate || null, score: m.score });
+      }
+    });
+  });
+  PATIENTS.forEach(function (p) {
+    p.encounters.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    p.labs.sort(function (a, b) { return a.datetime < b.datetime ? -1 : a.datetime > b.datetime ? 1 : 0; });
+    p.imaging.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    p.meds.sort(function (a, b) { return (b.active ? 1 : 0) - (a.active ? 1 : 0); });
+    const sysSort = function (l) { return SYS_ORDER.indexOf(l.system); };
+    p.links.sort(function (a, b) { return sysSort(a) - sysSort(b); });
+    p.display = p.family + ', ' + p.given;
+  });
+  PATIENTS.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+  computeAllAlerts();
+}
+
+/* ===== 4 ALERT ENGINE ===== */
+function medConflicts(p) {
+  const out = [];
+  p.meds.forEach(function (m) {
+    if (!m.active) return; const cls = DRUG_CLASS[lc(m.drug)]; if (!cls) return;
+    p.allergies.forEach(function (a) { if (a.cls === cls) out.push({ med: m, allergy: a }); });
+  });
+  return out;
+}
+function fmtN(v) { return v < 30 && Number.isInteger(v) ? v.toFixed(1) : String(v); }
+function shortLabName(name) { return /[A-Z]/.test(name.slice(1)) ? name : name.toLowerCase(); }
+function computeAlerts(p) {
+  const out = [], today = todayISO();
+  const mk = function (ruleId, key, sev, cat, title, detail, source, dataDate) { return { id: ruleId + ':' + p.id + ':' + key, ruleId: ruleId, patientId: p.id, severity: sev, category: cat, title: title, detail: detail, source: source, dataDate: dataDate }; };
+  LAB_ORDER.forEach(function (code) {
+    const pts = p.labs.filter(function (l) { return l.code === code; }); if (!pts.length) return;
+    const l = pts[pts.length - 1], cat = LAB_CATALOG[code];
+    if (l.flag === 'HH' || l.flag === 'LL') {
+      const lim = l.flag === 'HH' ? 'critical >' + fmtN(cat.critHigh) : 'critical <' + fmtN(cat.critLow);
+      out.push(mk('CRIT_LAB', code, 'critical', 'clinical', 'Critical ' + shortLabName(cat.name.replace(/\s*\(.*\)/, '')) + ': ' + l.value + ' ' + l.unit + ' (ref ' + fmtN(cat.refLow) + '–' + fmtN(cat.refHigh) + ', ' + lim + ')',
+        'Collected ' + fmtDateTime(l.datetime) + ' · accession ' + l.sourceId + '. Requires prompt clinical review.', 'LAB', l.datetime.slice(0, 10)));
+    }
+  });
+  medConflicts(p).forEach(function (c) {
+    out.push(mk('ALLERGY_MED', c.med.din, 'critical', 'clinical', 'Allergy conflict: ' + titleCaseDrug(c.med.drug) + ' prescribed; documented ' + c.allergy.substance + ' allergy (' + c.allergy.severity + (c.allergy.reaction ? ' – ' + lc(c.allergy.reaction) : '') + ')',
+      'Active medication started ' + fmtDate(c.med.start) + ' (' + c.med.prescriber + ') matches allergy class "' + c.allergy.cls + '". Allergy recorded in: ' + c.allergy.sources.join(', ') + '.', 'RX', c.med.start));
+  });
+  p.imaging.forEach(function (s) {
+    if (!s.followupDue || s.followupDue >= today) return;
+    const later = p.imaging.some(function (o) { return o.id !== s.id && o.modality === s.modality && o.bodyPart === s.bodyPart && o.date > s.date; });
+    if (later) return;
+    out.push(mk('OVERDUE_IMAGING', s.id, 'warning', 'scheduling', 'Overdue follow-up: ' + s.modality + ' ' + s.bodyPart + ' due ' + s.followupDue + ' (' + daysBetween(today, s.followupDue) + ' days overdue)',
+      'Original study ' + fmtDate(s.date) + '. No later ' + s.modality + ' ' + s.bodyPart + ' study on file. Please schedule follow-up imaging.', 'IMG', s.followupDue));
+  });
+  MONITORING_RULES.forEach(function (r) {
+    const med = p.meds.filter(function (m) { return m.active && lc(m.drug) === r.drug; })[0]; if (!med) return;
+    const pts = p.labs.filter(function (l) { return l.code === r.lab; }), last = pts[pts.length - 1], cat = LAB_CATALOG[r.lab], nm = cat.short || cat.name;
+    const d = last ? daysBetween(today, last.datetime.slice(0, 10)) : null;
+    if (last && d <= r.maxDays) return;
+    const al = mk('OVERDUE_MONITORING', r.lab, 'warning', 'scheduling', 'Monitoring overdue: ' + nm + (last ? ' not done in ' + d + ' days' : ' never recorded') + ' (due every ' + r.maxDays + ' days)',
+      last ? 'Last ' + nm + ' ' + fmtDate(last.datetime.slice(0, 10)) + '. Book monitoring bloodwork.' : 'No ' + nm + ' result on file. Book monitoring bloodwork.', 'LAB', last ? last.datetime.slice(0, 10) : today);
+    al.medContext = 'Monitoring required because patient is on ' + r.drug + '.'; // RBAC: drug name shown only with meds.view (schedulers see this alert)
+    out.push(al);
+  });
+  return out;
+}
+function computeAllAlerts() {
+  ALERTS = [];
+  PATIENTS.forEach(function (p) { p.alerts = computeAlerts(p); p.alerts.forEach(function (a) { ALERTS.push(a); }); });
+}
+
+/* ===== STATE ===== */
+const STATE = { user: null, acks: {}, audit: [], seq: 0, search: '', lastLoggedSearch: '', selectedTest: {}, lastViewKey: '', lastActivity: Date.now(), alertFilters: { sev: 'all', status: 'open', cat: 'all' }, auditFilters: { user: '', action: '', patient: '', text: '' }, ackOpenId: null, integrationPid: 'MPI-0001', route: { name: 'login' }, loginError: '', loginMsg: '', loginUser: '' };
+
+/* ===== 5 AUTH & RBAC ===== */
+const USERS = {
+  'dr.singh': { username: 'dr.singh', name: 'Dr. Anika Singh', role: 'physician', blurb: 'Full clinical access: labs, meds, notes, alerts.' },
+  'rn.okafor': { username: 'rn.okafor', name: 'Chidi Okafor, RN', role: 'nurse', blurb: 'Full clinical access: labs, meds, notes, alerts.' },
+  'sched.morin': { username: 'sched.morin', name: 'Julie Morin', role: 'scheduler', blurb: 'Demographics, allergies, encounter dates, imaging follow-ups. No labs, meds or notes.' },
+  'admin.lee': { username: 'admin.lee', name: 'Kevin Lee', role: 'admin', blurb: 'Demographics, data sources, full audit log, integration tools. No clinical data.' }
+};
+const ROLE_LABEL = { physician: 'Physician', nurse: 'Nurse', scheduler: 'Scheduler / Care Coordinator', admin: 'Privacy & Systems Admin' };
+const ROLE_SHORT = { physician: 'Physician', nurse: 'Nurse', scheduler: 'Scheduler', admin: 'Admin' };
+const CLIN = ['patient.search', 'patient.demographics', 'encounters.list', 'encounters.notes', 'labs.view', 'meds.view', 'allergies.view', 'problems.view', 'imaging.list', 'imaging.report', 'alerts.clinical', 'alerts.scheduling', 'audit.own'];
+const PERMS = {
+  physician: CLIN, nurse: CLIN,
+  scheduler: ['patient.search', 'patient.demographics', 'encounters.list', 'allergies.view', 'imaging.list', 'alerts.scheduling', 'audit.own'],
+  admin: ['patient.search', 'patient.demographics', 'audit.own', 'audit.all', 'integration.view']
+};
+function can(perm) { return !!STATE.user && PERMS[STATE.user.role].indexOf(perm) >= 0; }
+function roleLabel(r) { return ROLE_LABEL[r] || r; }
+function touchActivity() { STATE.lastActivity = Date.now(); }
+function login(username, password) {
+  const u = USERS[String(username || '').trim()];
+  if (u && password === 'demo') {
+    STATE.user = { username: u.username, name: u.name, role: u.role }; STATE.loginError = ''; STATE.loginMsg = ''; STATE.lastViewKey = ''; touchActivity();
+    audit('LOGIN', { detail: 'Signed in as ' + roleLabel(u.role) });
+    try { localStorage.setItem('prairiecare.lastUser', u.username); } catch (e) { /* ignore */ }
+    return true;
+  }
+  audit('LOGIN_FAILED', { user: String(username || '').trim() || '(blank)', role: '-', detail: 'Invalid username or password' });
+  STATE.loginError = 'Invalid username or password.'; return false;
+}
+function logout(reason) {
+  if (!STATE.user) return;
+  audit('LOGOUT', { detail: reason || 'User logout' });
+  STATE.user = null; STATE.lastViewKey = ''; STATE.search = ''; STATE.lastLoggedSearch = ''; STATE.ackOpenId = null;
+  STATE.alertFilters = { sev: 'all', status: 'open', cat: 'all' }; STATE.auditFilters = { user: '', action: '', patient: '', text: '' }; STATE.selectedTest = {}; // don't carry one user's filters into the next session
+  STATE.loginMsg = reason === 'Session timeout' ? 'You were signed out after 15 minutes of inactivity.' : '';
+}
+function checkTimeout() { if (STATE.user && Date.now() - STATE.lastActivity > IDLE_MS) { logout('Session timeout'); navigate('#/login'); } }
+
+/* ===== 6 AUDIT ===== */
+function audit(action, o) {
+  o = o || {}; const p = o.patient || null, u = STATE.user;
+  const e = Object.freeze({ seq: ++STATE.seq, ts: o.ts || Date.now(), user: o.user || (u ? u.username : '-'), userName: u ? u.name : (o.userName || '-'), role: o.role || (u ? u.role : '-'), action: action, patientId: p ? p.id : null, patientName: p ? p.display : null, detail: o.detail || '' });
+  STATE.audit.push(e); return e;
+}
+function seedAudit() {
+  const h = 3600e3, now = Date.now(), A = PATIENT_BY_ID;
+  [['dr.singh', 'Dr. Anika Singh', 'physician', 'LOGIN', null, 7.2, 'Signed in as Physician'], ['dr.singh', 'Dr. Anika Singh', 'physician', 'VIEW_PATIENT', 'MPI-0008', 7.1, 'Opened patient profile'],
+   ['rn.okafor', 'Chidi Okafor, RN', 'nurse', 'LOGIN', null, 5.4, 'Signed in as Nurse'], ['sched.morin', 'Julie Morin', 'scheduler', 'VIEW_ALERTS', null, 3.9, 'Opened alerts worklist']].forEach(function (r) {
+    STATE.audit.push(Object.freeze({ seq: ++STATE.seq, ts: now - r[5] * h, user: r[0], userName: r[1], role: r[2], action: r[3], patientId: r[4], patientName: r[4] ? A[r[4]].display : null, detail: r[6] + ' (seeded demo history)' }));
+  });
+}
+function auditRowsForCurrentUser(f) {
+  f = f || {}; let rows = STATE.audit.slice();
+  if (!can('audit.all')) rows = rows.filter(function (e) { return e.user === STATE.user.username; });
+  else {
+    if (f.user) rows = rows.filter(function (e) { return e.user === f.user; });
+    if (f.action) rows = rows.filter(function (e) { return e.action === f.action; });
+    if (f.patient) rows = rows.filter(function (e) { return lc((e.patientName || '') + ' ' + (e.patientId || '')).indexOf(lc(f.patient)) >= 0; });
+    if (f.text) rows = rows.filter(function (e) { return lc([e.user, e.userName, e.role, e.action, e.patientName, e.detail].join(' ')).indexOf(lc(f.text)) >= 0; });
+  }
+  return rows.sort(function (a, b) { return b.seq - a.seq; });
+}
+function exportAuditCSV(rows) {
+  const q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  const lines = [['seq', 'timestamp', 'user', 'name', 'role', 'action', 'patient_id', 'patient', 'detail'].join(',')];
+  rows.forEach(function (e) { lines.push([e.seq, fmtLocal(e.ts), e.user, e.userName, e.role, e.action, e.patientId || '', e.patientName || '', e.detail].map(q).join(',')); });
+  const csv = lines.join('\r\n');
+  if (typeof document !== 'undefined' && typeof Blob !== 'undefined') {
+    const d = new Date(), name = 'prairiecare-audit-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.csv';
+    const blobSave = function () {
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    };
+    /* Hosted artifact viewer: use the platform downloads capability; local file: plain blob download. */
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('downloads').then(function (dl) {
+        if (dl) return dl.save({ filename: name, data: csv }).then(function () { announce('Audit CSV saved'); });
+        blobSave();
+      }).catch(function () { announce('Export was cancelled or blocked'); });
+    } else { blobSave(); }
+  }
+  return csv;
+}
+
+/* ===== ALERT VISIBILITY / ACK ===== */
+function isAcked(id) { return !!STATE.acks[id]; }
+function alertVisible(a) { return a.category === 'clinical' ? can('alerts.clinical') : can('alerts.scheduling'); }
+function visibleAlerts(pid) { return ALERTS.filter(function (a) { return alertVisible(a) && (!pid || a.patientId === pid); }); }
+function openVisibleAlerts(pid) { return visibleAlerts(pid).filter(function (a) { return !isAcked(a.id); }); }
+function ackAlert(id, note) {
+  const a = ALERTS.filter(function (x) { return x.id === id; })[0]; if (!a || !alertVisible(a) || isAcked(id) || !STATE.user) return false;
+  note = String(note || '').trim().slice(0, 200);
+  STATE.acks[id] = { by: STATE.user.username, name: STATE.user.name, role: STATE.user.role, at: Date.now(), note: note };
+  audit('ALERT_ACK', { patient: PATIENT_BY_ID[a.patientId], detail: a.title + (note ? ' | note: ' + note : '') });
+  return true;
+}
+
+/* ===== 8 CHARTS ===== */
+let svgSeq = 0;
+function trendOf(points) {
+  if (points.length < 2) return { arrow: '→', word: 'Stable' };
+  const a = points[points.length - 2], b = points[points.length - 1], span = (b.refHigh - b.refLow) || 1, d = b.value - a.value;
+  if (d > 0.05 * span) return { arrow: '↑', word: 'Rising' };
+  if (d < -0.05 * span) return { arrow: '↓', word: 'Falling' };
+  return { arrow: '→', word: 'Stable' };
+}
+function niceNum(x, round) {
+  const e = Math.floor(Math.log10(x)), f = x / Math.pow(10, e); let n;
+  if (round) n = f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10; else n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+  return n * Math.pow(10, e);
+}
+function niceTicks(min, max, n) {
+  n = n || 5; if (max === min) { max = min + 1; }
+  const step = niceNum(niceNum(max - min, false) / (n - 1), true), lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, t = [];
+  for (let v = lo; v <= hi + step / 2; v += step) t.push(Math.round(v / step) * step);
+  return t;
+}
+function decimals(step) { const s = String(step); const i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; }
+function ptClass(f) { return f === 'N' ? 'N' : (f === 'HH' || f === 'LL') ? 'C' : 'A'; }
+function renderLabChart(points, cat) {
+  const id = 'lc' + (++svgSeq), W = 640, H = 260, M = { t: 20, r: 20, b: 40, l: 52 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const vals = points.map(function (p) { return p.value; }), vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals), span = (vmax - vmin) || (cat.refHigh - cat.refLow) || 1;
+  let lo = Math.min(vmin, cat.refLow), hi = Math.max(vmax, cat.refHigh);
+  [cat.critLow, cat.critHigh].forEach(function (c) { if (c != null && c >= vmin - 1.5 * span && c <= vmax + 1.5 * span) { lo = Math.min(lo, c); hi = Math.max(hi, c); } });
+  const pd = (hi - lo) * 0.1; lo -= pd; hi += pd; if (lo < 0 && vmin >= 0) lo = 0;
+  const yt = niceTicks(lo, hi, 5); lo = Math.min(lo, yt[0]); hi = Math.max(hi, yt[yt.length - 1]);
+  const dec = decimals(yt.length > 1 ? Math.round((yt[1] - yt[0]) * 1e6) / 1e6 : 1);
+  const Y = function (v) { return M.t + ph - (v - lo) / (hi - lo) * ph; };
+  const ts = points.map(function (p) { return Date.parse(p.datetime); }), t0 = Math.min.apply(null, ts), t1 = Math.max.apply(null, ts);
+  const X = function (t) { return t1 === t0 ? M.l + pw / 2 : M.l + (t - t0) / (t1 - t0) * pw; };
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-labelledby="' + id + 't ' + id + 'd" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">';
+  const tr = trendOf(points), last = points[points.length - 1];
+  s += '<title id="' + id + 't">' + esc(cat.name) + ' trend chart</title><desc id="' + id + 'd">' + points.length + ' results from ' + esc(fmtDate(points[0].datetime)) + ' to ' + esc(fmtDate(last.datetime)) + '. Latest ' + last.value + ' ' + esc(cat.unit) + ' (' + FLAG_WORD[last.flag] + '), ' + tr.word.toLowerCase() + '. Reference range ' + cat.refLow + ' to ' + cat.refHigh + '.</desc>';
+  yt.forEach(function (v) { const y = Y(v); if (y < M.t - 1 || y > M.t + ph + 1) return; s += '<line x1="' + M.l + '" x2="' + (W - M.r) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#e5e7eb"/><text x="' + (M.l - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#5b6472">' + v.toFixed(dec) + '</text>'; });
+  const bt = Math.max(M.t, Y(cat.refHigh)), bb = Math.min(M.t + ph, Y(cat.refLow));
+  s += '<rect x="' + M.l + '" y="' + bt.toFixed(1) + '" width="' + pw + '" height="' + Math.max(0, bb - bt).toFixed(1) + '" fill="#e7f5ec"/><text x="' + (M.l + 4) + '" y="' + (bt + 12).toFixed(1) + '" font-size="10" fill="#166534">Ref ' + fmtN(cat.refLow) + '–' + fmtN(cat.refHigh) + '</text>';
+  [[cat.critHigh, 'Critical >'], [cat.critLow, 'Critical <']].forEach(function (c) {
+    if (c[0] == null || c[0] < lo || c[0] > hi) return; const y = Y(c[0]);
+    s += '<line x1="' + M.l + '" x2="' + (W - M.r) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#b91c1c" stroke-dasharray="4 3"/><text x="' + (M.l + 4) + '" y="' + (c[1] === 'Critical >' ? y - 4 : y + 12).toFixed(1) + '" text-anchor="start" font-size="10" fill="#b91c1c">' + c[1] + fmtN(c[0]) + '</text>';
+  });
+  const nt = Math.min(6, points.length);
+  for (let i = 0; i < nt; i++) { const t = nt === 1 ? t0 : t0 + (t1 - t0) * i / (nt - 1), x = X(t); s += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (M.t + ph) + '" y2="' + (M.t + ph + 4) + '" stroke="#9aa5b4"/><text x="' + x.toFixed(1) + '" y="' + (M.t + ph + 18) + '" text-anchor="' + (nt > 1 && i === nt - 1 ? 'end' : nt > 1 && i === 0 ? 'start' : 'middle') + '" font-size="11" fill="#5b6472">' + esc(fmtShort(t)) + '</text>'; }
+  s += '<line x1="' + M.l + '" x2="' + M.l + '" y1="' + M.t + '" y2="' + (M.t + ph) + '" stroke="#9aa5b4"/><line x1="' + M.l + '" x2="' + (W - M.r) + '" y1="' + (M.t + ph) + '" y2="' + (M.t + ph) + '" stroke="#9aa5b4"/>';
+  s += '<text transform="rotate(-90)" x="' + (-(M.t + ph / 2)) + '" y="13" text-anchor="middle" font-size="11" fill="#5b6472">' + esc(cat.unit) + '</text>';
+  if (points.length > 1) s += '<polyline fill="none" stroke="#1f5fbf" stroke-width="2" points="' + points.map(function (p, i) { return X(ts[i]).toFixed(1) + ',' + Y(p.value).toFixed(1); }).join(' ') + '"/>';
+  points.forEach(function (p, i) {
+    const x = X(ts[i]), y = Y(p.value), c = ptClass(p.flag), tip = p.datetime.slice(0, 10) + ' ' + p.datetime.slice(11, 16) + ' · ' + p.name + ' ' + p.value + ' ' + p.unit + ' · ' + (p.flag === 'N' ? 'Normal' : FLAG_WORD[p.flag]) + ' · Source: LAB (' + p.sourceId + ')';
+    if (c === 'N') s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="#1f5fbf"><title>' + esc(tip) + '</title></circle>';
+    else if (c === 'A') s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="#d97706" stroke="#fff" stroke-width="1.5"><title>' + esc(tip) + '</title></circle><text x="' + x.toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">' + p.flag + '</text>';
+    else s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6.5" fill="#b91c1c" stroke="#fff" stroke-width="2"><title>' + esc(tip) + '</title></circle><text x="' + x.toFixed(1) + '" y="' + (y - 11).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">' + (p.flag === 'HH' ? 'H!!' : 'L!!') + '</text>';
+  });
+  const lx = X(ts[ts.length - 1]), ly = Y(last.value), right = lx > W - M.r - 60;
+  s += '<text x="' + (right ? lx - 12 : lx + 12).toFixed(1) + '" y="' + Math.min(M.t + ph - 4, Math.max(M.t + 10, ly + 4)).toFixed(1) + '" text-anchor="' + (right ? 'end' : 'start') + '" font-size="12" font-weight="700" fill="#1f2937">' + last.value + '</text>';
+  return s + '</svg>';
+}
+function chartLegend() {
+  return '<div class="legend" aria-label="Chart legend"><span><i style="background:#1f5fbf"></i>Normal</span><span><i style="background:#d97706"></i>Abnormal (H/L)</span><span><i style="background:#b91c1c"></i>Critical (H!!/L!!)</span><span><i style="background:#e7f5ec;border:1px solid #86c79b;border-radius:2px"></i>Reference range</span><span><i style="background:none;border-top:2px dashed #b91c1c;border-radius:0;height:0;width:16px;vertical-align:3px"></i>Critical limit</span></div>';
+}
+function renderSparkline(points, cat, w, h) {
+  w = w || 120; h = h || 32; const vals = points.map(function (p) { return p.value; });
+  let lo = Math.min.apply(null, vals.concat([cat.refLow])), hi = Math.max.apply(null, vals.concat([cat.refHigh])); const pd = (hi - lo) * 0.08; lo -= pd; hi += pd;
+  const Y = function (v) { return 3 + (h - 6) - (v - lo) / (hi - lo) * (h - 6); }, X = function (i) { return points.length === 1 ? w / 2 : 4 + i / (points.length - 1) * (w - 8); };
+  const lp = points[points.length - 1], col = lp.flag === 'N' ? '#1f5fbf' : (lp.flag === 'HH' || lp.flag === 'LL') ? '#b91c1c' : '#d97706';
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true" focusable="false"><rect x="0" y="' + Y(cat.refHigh).toFixed(1) + '" width="' + w + '" height="' + Math.max(0, Y(cat.refLow) - Y(cat.refHigh)).toFixed(1) + '" fill="#e7f5ec"/>' +
+    (points.length > 1 ? '<polyline fill="none" stroke="#1f5fbf" stroke-width="1.5" points="' + points.map(function (p, i) { return X(i).toFixed(1) + ',' + Y(p.value).toFixed(1); }).join(' ') + '"/>' : '') +
+    '<circle cx="' + X(points.length - 1).toFixed(1) + '" cy="' + Y(lp.value).toFixed(1) + '" r="3.2" fill="' + col + '"/></svg>';
+}
+
+/* ===== 9 VIEWS ===== */
+const TABS = ['summary', 'labs', 'meds', 'encounters', 'imaging', 'alerts', 'sources'];
+const TAB_LABEL = { summary: 'Summary', labs: 'Labs', meds: 'Meds & Allergies', encounters: 'Encounters', imaging: 'Imaging', alerts: 'Alerts', sources: 'Sources' };
+function tabAllowed(t) {
+  switch (t) {
+    case 'labs': return can('labs.view');
+    case 'meds': return can('meds.view') || can('allergies.view');
+    case 'encounters': return can('encounters.list');
+    case 'imaging': return can('imaging.list');
+    case 'alerts': return can('alerts.clinical') || can('alerts.scheduling');
+    default: return true;
+  }
+}
+function locked(feature) {
+  return '<div class="locked" role="note"><span aria-hidden="true">🔒</span> Restricted — your role (' + esc(ROLE_SHORT[STATE.user.role]) + ') does not have access to ' + esc(feature) + '.</div>';
+}
+function notFound(what) { return '<h1>' + esc(what || 'Page') + ' not found</h1><p>Patient not found. <a href="#/patients">Return to patient search</a>.</p>'; }
+
+function viewLogin() {
+  let last = STATE.loginUser; if (!last) { try { last = localStorage.getItem('prairiecare.lastUser') || ''; } catch (e) { last = ''; } }
+  const accts = Object.keys(USERS).map(function (k) { const u = USERS[k]; return '<button type="button" data-action="fill-demo" data-user="' + esc(u.username) + '"><b>' + esc(u.name) + '</b><span class="small">' + esc(ROLE_LABEL[u.role]) + ' · <code>' + esc(u.username) + '</code></span><span class="small muted" style="display:block">' + esc(u.blurb) + '</span></button>'; }).join('');
+  return '<main id="main" tabindex="-1" class="login-wrap"><div class="card login-card"><div class="brand">PrairieCare <small>Unified Patient Dashboard</small></div><h1 style="margin-top:.8rem">Sign in</h1>' +
+    '<p class="info">Demo environment — simulated login, not real authentication.</p>' +
+    (STATE.loginMsg ? '<p class="info" role="status">' + esc(STATE.loginMsg) + '</p>' : '') +
+    '<form id="login-form" data-form="login" autocomplete="off" novalidate><div><label for="username">Username</label><input type="text" id="username" name="username" value="' + esc(last) + '" autocapitalize="off" spellcheck="false"></div>' +
+    '<div><label for="password">Password</label><input type="password" id="password" name="password"></div>' +
+    '<div id="login-error" class="err" role="alert">' + esc(STATE.loginError) + '</div><button type="submit" id="signin" class="btn btn-primary">Sign in</button></form>' +
+    '<h2 style="margin-top:1.2rem">Demo accounts <span class="pill neutral">DEMO</span></h2><p class="small muted">Password for all demo accounts is <code>demo</code>. Selecting an account fills the form; you still press Sign in.</p><div class="demo-accts">' + accts + '</div>' +
+    '<p class="small muted" style="margin-top:1rem">Demo date: ' + fmtDate(todayISO()) + '</p></div></main>';
+}
+function viewShell(content) {
+  const u = STATE.user, open = openVisibleAlerts(), crit = open.some(function (a) { return a.severity === 'critical'; }), r = STATE.route.name;
+  const nav = [['patients', '#/patients', 'Patients', null], ['alerts', '#/alerts', 'Alerts', open.length], ['audit', '#/audit', can('audit.all') ? 'Audit log' : 'My activity', null]];
+  if (can('integration.view')) nav.push(['integration', '#/integration', 'Data integration', null]);
+  const cur = r === 'patient' ? 'patients' : r;
+  return '<header class="app-header"><div class="brand">PrairieCare<small>Unified Patient Dashboard</small></div><div class="header-right"><span class="pill act">' + esc(roleLabel(u.role)) + '</span><span><strong>' + esc(u.name) + '</strong></span>' +
+    '<a class="btn btn-sm bell" href="#/alerts" aria-label="Open alerts: ' + open.length + (crit ? ' (critical present)' : '') + '"><span aria-hidden="true">🔔</span> <span class="count' + (crit ? ' red' : '') + '">' + open.length + '</span></a>' +
+    '<button type="button" class="btn btn-sm" data-action="logout">Log out</button></div></header>' +
+    '<div class="shell"><nav class="sidebar" aria-label="Main"><ul>' + nav.map(function (n) { return '<li><a href="' + n[1] + '"' + (cur === n[0] ? ' aria-current="page"' : '') + '><span>' + esc(n[2]) + '</span>' + (n[3] != null ? '<span class="count' + (crit && n[3] ? ' red' : '') + '">' + n[3] + '</span>' : '') + '</a></li>'; }).join('') + '</ul></nav>' +
+    '<main id="main" tabindex="-1">' + content + '</main></div><footer class="app-footer">Demo date: ' + fmtDate(todayISO()) + ' · All data fictional · Simulated login · Session idle timeout 15 minutes</footer>';
+}
+
+/* --- patients list --- */
+function normSearch(s) { return stripAccents(s).toLowerCase(); }
+function searchPatients(q) {
+  q = String(q || '').trim(); let list = PATIENTS.slice();
+  if (q) {
+    const ql = normSearch(q), tokens = ql.split(/\s+/), digits = q.replace(/\D/g, ''), numeric = /^[\d\s-]+$/.test(q);
+    list = list.filter(function (p) {
+      const hay = normSearch([p.given, p.middle, p.family].join(' '));
+      return tokens.every(function (t) { return hay.indexOf(t) >= 0; }) || (numeric && digits.length >= 4 && p.phn.indexOf(digits) >= 0) || lc(p.id).indexOf(ql) >= 0 ||
+        p.links.some(function (l) { return lc(l.sourceId).indexOf(ql) >= 0; }) || p.dob === q;
+    });
+  }
+  return list.sort(function (a, b) { return a.family < b.family ? -1 : a.family > b.family ? 1 : 0; });
+}
+function alertPills(pid) { return openVisibleAlerts(pid).map(function (a) { return sevPill(a.severity) + '<span class="small"> ' + esc(RULE_LABEL[a.ruleId]) + '</span>'; }).join('<br>') || '<span class="muted">—</span>'; }
+function patientRows(q) {
+  const list = searchPatients(q);
+  if (!list.length) return { count: 0, html: '<p>No patients match ‘' + esc(q.trim()) + '’.</p>' };
+  const rows = list.map(function (p) {
+    const systems = SYS_ORDER.filter(function (s) { return p.links.some(function (l) { return l.system === s; }); });
+    return '<tr class="clickable" tabindex="0" data-action="open-patient" data-id="' + p.id + '"><td><a href="#/patient/' + p.id + '/summary"><strong>' + esc(p.display) + '</strong></a><div class="small muted">' + p.id + '</div></td><td class="nowrap">' + fmtDate(p.dob) + ' (' + ageOn(p.dob) + ' y)</td><td>' + p.sex + '</td><td class="nowrap">' + fmtPHN(p.phn) + '</td><td>' + systems.map(srcBadge).join('') + '</td><td>' + alertPills(p.id) + '</td><td class="nowrap">' + (can('encounters.list') ? (p.encounters[0] ? fmtDate(p.encounters[0].date) : '—') : '<span class="muted">Restricted</span>') + '</td></tr>';
+  }).join('');
+  return { count: list.length, html: '<div class="table-wrap"><table class="data"><caption class="sr-only">Patient search results</caption><thead><tr><th scope="col">Patient</th><th scope="col">DOB (age)</th><th scope="col">Sex</th><th scope="col">PHN</th><th scope="col">Linked sources</th><th scope="col">Open alerts</th><th scope="col">Last encounter</th></tr></thead><tbody>' + rows + '</tbody></table></div>' };
+}
+function countText(n) { return n + (n === 1 ? ' patient' : ' patients') + ' found'; }
+function viewPatients() {
+  const r = patientRows(STATE.search);
+  return '<h1>Patients</h1><div class="card"><label for="patient-search">Search patients</label><input type="search" id="patient-search" data-input="search" autocomplete="off" value="' + esc(STATE.search) + '" placeholder="Name, PHN, MPI ID, source ID (MRN/Lab/Rx/PACS) or DOB YYYY-MM-DD">' +
+    '<p id="result-count" class="muted small" aria-live="polite" style="margin:.5rem 0 0">' + countText(r.count) + '</p></div><div class="card" id="patient-results">' + r.html + '</div>';
+}
+
+/* --- profile --- */
+function profileHeader(p) {
+  return '<div class="card"><h1 style="margin-bottom:.2rem">' + esc(p.given + (p.middle ? ' ' + p.middle : '') + ' ' + p.family) + '</h1><div class="muted">' + ageOn(p.dob) + ' years · ' + ({ M: 'Male', F: 'Female', U: 'Unknown' })[p.sex] + ' · MPI ID ' + p.id + '</div>' +
+    '<dl class="kv"><div><dt>Date of birth</dt><dd>' + fmtDate(p.dob) + '</dd></div><div><dt>PHN</dt><dd>' + fmtPHN(p.phn) + '</dd></div><div><dt>Phone</dt><dd>' + esc(p.phone || '—') + '</dd></div><div><dt>Address</dt><dd>' + esc(p.address || '—') + '</dd></div></dl>' +
+    '<div style="margin-top:.4rem">' + p.links.map(function (l) { return srcBadge(l.system) + ' <span class="small">' + esc(l.sourceId) + '</span> '; }).join(' ') + '</div></div>';
+}
+function alertBanner(p) {
+  const c = openVisibleAlerts(p.id).filter(function (a) { return a.severity === 'critical'; }); if (!c.length) return '';
+  return '<div class="banner-crit" role="alert"><span class="grow">⚠ ' + c.length + ' critical alert' + (c.length > 1 ? 's' : '') + ': ' + c.map(function (a) { return esc(a.title); }).join('; ') + '</span><a class="btn btn-sm" href="#/patient/' + p.id + '/alerts">Review</a></div>';
+}
+function tabBar(p, cur) {
+  return '<div class="tabs" role="tablist" aria-label="Patient record sections">' + TABS.map(function (t) {
+    const ok = tabAllowed(t), sel = t === cur, lab = TAB_LABEL[t];
+    return '<a role="tab" id="tab-' + t + '" href="#/patient/' + p.id + '/' + t + '" aria-selected="' + sel + '" aria-controls="tabpanel" tabindex="' + (sel ? 0 : -1) + '"' + (ok ? '' : ' class="restricted" aria-label="' + esc(lab) + ' (restricted)"') + '>' + (ok ? '' : '<span aria-hidden="true">🔒</span> ') + esc(lab) + '</a>';
+  }).join('') + '</div>';
+}
+function getPatient(id) { return Object.prototype.hasOwnProperty.call(PATIENT_BY_ID, id) ? PATIENT_BY_ID[id] : null; }
+function viewPatient(id, tab) {
+  const p = getPatient(id); if (!p) return notFound('Patient');
+  const fn = { summary: tabSummary, labs: tabLabs, meds: tabMeds, encounters: tabEncounters, imaging: tabImaging, alerts: tabAlerts, sources: tabSources }[tab] || tabSummary;
+  return '<p class="small"><a href="#/patients">&larr; All patients</a></p>' + profileHeader(p) + alertBanner(p) + tabBar(p, tab) + '<div id="tabpanel" role="tabpanel" aria-labelledby="tab-' + tab + '" tabindex="0">' + fn(p) + '</div>';
+}
+function allergyChip(a) { return '<span class="chip' + (a.severity === 'severe' ? ' severe' : '') + '">' + esc(a.substance) + (a.severity === 'severe' ? ' (severe)' : '') + (a.reaction ? ' – ' + esc(a.reaction) : '') + ' ' + a.sources.map(srcBadge).join('') + '</span>'; }
+function latestByCode(p) { const out = []; LAB_ORDER.forEach(function (c) { const pts = p.labs.filter(function (l) { return l.code === c; }); if (pts.length) out.push(pts); }); return out; }
+function overdueImg(p, s) { return p.alerts.some(function (a) { return a.ruleId === 'OVERDUE_IMAGING' && a.id === 'OVERDUE_IMAGING:' + p.id + ':' + s.id; }); }
+function tabSummary(p) {
+  const conf = medConflicts(p).map(function (c) { return c.med.id; });
+  const card = function (t, body) { return '<section class="card" aria-label="' + esc(t) + '"><h2>' + esc(t) + '</h2>' + body + '</section>'; };
+  let h = '<div class="grid">';
+  h += card('Allergies', can('allergies.view') ? (p.allergies.length ? p.allergies.map(allergyChip).join('') : '<p class="muted">No allergies documented.</p>') : locked('allergies'));
+  h += card('Active problems', can('problems.view') ? (p.problems.length ? '<ul class="plain">' + p.problems.map(function (x) { return '<li>' + esc(x.text) + ' ' + srcBadge(x.source) + '</li>'; }).join('') + '</ul>' : '<p class="muted">None documented.</p>') : locked('problem list'));
+  const act = p.meds.filter(function (m) { return m.active; });
+  h += card('Active medications', can('meds.view') ? (act.length ? '<ul class="plain">' + act.map(function (m) { return '<li>' + (conf.indexOf(m.id) >= 0 ? '<span class="pill crit">⚠ Allergy conflict</span> ' : '') + '<strong>' + esc(m.drug) + '</strong> ' + esc(m.dose) + ', ' + esc(m.freq) + ' ' + srcBadge('RX') + '</li>'; }).join('') + '</ul>' : '<p class="muted">No active medications.</p>') : locked('medications'));
+  h += '<section class="card" aria-label="Latest labs" style="grid-column:1/-1"><h2>Latest labs</h2>' + (can('labs.view') ? (latestByCode(p).length ? '<div class="tiles">' + latestByCode(p).map(function (pts) {
+    const l = pts[pts.length - 1], cat = LAB_CATALOG[l.code], t = trendOf(pts);
+    return '<div class="tile"><div class="tn">' + esc(l.name) + ' ' + srcBadge('LAB') + '</div><div class="tv">' + l.value + ' <span class="small muted">' + esc(l.unit) + '</span> <span aria-label="' + t.word + '">' + t.arrow + '</span></div>' + flagPill(l.flag) + '<div>' + renderSparkline(pts, cat) + '</div><div class="small muted">' + fmtDate(l.datetime) + '</div></div>';
+  }).join('') + '</div>' : '<p class="muted">No lab results.</p>') : locked('lab results')) + '</section>';
+  h += card('Recent encounters', can('encounters.list') ? (p.encounters.length ? '<ul class="plain">' + p.encounters.slice(0, 3).map(function (e) { return '<li>' + fmtDate(e.date) + ' — ' + esc(e.dept) + ': ' + esc(e.reason) + ' ' + srcBadge('EHR') + '</li>'; }).join('') + '</ul>' : '<p class="muted">None.</p>') : locked('encounters'));
+  h += card('Imaging & follow-ups', can('imaging.list') ? (p.imaging.length ? '<ul class="plain">' + p.imaging.map(function (s) { const od = overdueImg(p, s); return '<li>' + fmtDate(s.date) + ' — ' + esc(s.modality + ' ' + s.bodyPart) + ' (' + s.status + ') ' + srcBadge('IMG') + (s.followupDue ? '<br><span class="small">Follow-up due ' + s.followupDue + '</span>' : '') + (od ? ' <span class="pill warn">Overdue by ' + daysBetween(todayISO(), s.followupDue) + ' days</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted">No imaging on file.</p>') : locked('imaging'));
+  return h + '</div>';
+}
+
+/* --- labs --- */
+function defaultTest(p) {
+  const g = latestByCode(p); if (!g.length) return null;
+  const ab = g.filter(function (pts) { return pts[pts.length - 1].flag !== 'N'; })[0];
+  return (ab || g[0])[0].code;
+}
+function labRowsTable(rows) {
+  return '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Date / time</th><th scope="col">Test</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">Ref range</th><th scope="col">Flag</th><th scope="col">Accession</th><th scope="col">Source</th></tr></thead><tbody>' +
+    rows.map(function (l) { return '<tr><td class="nowrap">' + fmtDateTime(l.datetime) + '</td><td>' + esc(l.name) + '</td><td><strong>' + l.value + '</strong></td><td>' + esc(l.unit) + '</td><td class="nowrap">' + fmtN(l.refLow) + '–' + fmtN(l.refHigh) + '</td><td>' + flagPill(l.flag) + '</td><td class="small">' + esc(l.sourceId) + '</td><td>' + srcBadge('LAB') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function labChartCard(p, code) {
+  const pts = p.labs.filter(function (l) { return l.code === code; }); if (!pts.length) return '<div class="card" id="lab-chart-card"><p>No results.</p></div>';
+  const cat = LAB_CATALOG[code], last = pts[pts.length - 1], t = trendOf(pts);
+  return '<div class="card" id="lab-chart-card"><h2>' + esc(cat.name) + ' — Latest ' + last.value + ' ' + esc(cat.unit) + ' ' + t.arrow + ' ' + t.word + ' ' + flagPill(last.flag) + '</h2><div class="chart-wrap">' + renderLabChart(pts, cat) + '</div>' + chartLegend() +
+    '<h3 style="margin-top:1rem">Results: ' + esc(cat.name) + '</h3>' + labRowsTable(pts.slice().reverse()) + '</div>';
+}
+function labArea(p) {
+  const sel = STATE.selectedTest[p.id] || defaultTest(p); if (!sel) return '<p>No lab results on file.</p>';
+  const btns = latestByCode(p).map(function (pts) {
+    const l = pts[pts.length - 1];
+    return '<button type="button" data-action="select-test" data-code="' + l.code + '" aria-pressed="' + (l.code === sel) + '"><span>' + esc(l.name) + '</span><span class="tv">' + l.value + ' ' + esc(l.unit) + '</span>' + flagPill(l.flag) + '</button>';
+  }).join('');
+  return '<div class="tests" role="group" aria-label="Select lab test">' + btns + '</div>' + labChartCard(p, sel) + '<details><summary>All results (' + p.labs.length + ')</summary>' + labRowsTable(p.labs.slice().reverse()) + '</details>';
+}
+function tabLabs(p) { if (!can('labs.view')) return locked('Lab results'); return '<div id="lab-area">' + labArea(p) + '</div>'; }
+
+/* --- meds & allergies --- */
+function tabMeds(p) {
+  let h = '<h2>Allergies</h2>';
+  if (!can('allergies.view')) h += locked('Allergies');
+  else h += p.allergies.length ? '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Substance</th><th scope="col">Class</th><th scope="col">Reaction</th><th scope="col">Severity</th><th scope="col">Source(s)</th></tr></thead><tbody>' + p.allergies.map(function (a) { return '<tr><td><strong>' + esc(a.substance) + '</strong></td><td>' + esc(a.cls) + '</td><td>' + esc(a.reaction) + '</td><td>' + (a.severity === 'severe' ? '<span class="pill crit">Severe</span>' : '<span class="pill neutral">' + esc(titleCaseDrug(a.severity)) + '</span>') + '</td><td>' + a.sources.map(srcBadge).join('') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">No allergies documented.</p>';
+  h += '<h2 style="margin-top:1.2rem">Medications</h2>';
+  if (!can('meds.view')) return h + locked('Medications');
+  const conf = {}; medConflicts(p).forEach(function (c) { conf[c.med.id] = c; });
+  const row = function (m) {
+    const c = conf[m.id];
+    return '<tr' + (c ? ' class="row-conflict"' : '') + '><td><strong>' + esc(m.drug) + '</strong>' + (c ? '<div class="err small">⚠ Conflicts with documented allergy: ' + esc(c.allergy.substance) + ' (' + esc(c.allergy.severity) + ')</div>' : '') + '</td><td>' + esc(m.dose) + '</td><td>' + esc(m.route) + '</td><td>' + esc(m.freq) + '</td><td class="nowrap">' + fmtDate(m.start) + '</td><td>' + esc(m.prescriber) + '</td><td>' + srcBadge('RX') + '</td></tr>';
+  };
+  const tbl = function (ms) { return '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Drug</th><th scope="col">Dose</th><th scope="col">Route</th><th scope="col">Frequency</th><th scope="col">Start</th><th scope="col">Prescriber</th><th scope="col">Source</th></tr></thead><tbody>' + ms.map(row).join('') + '</tbody></table></div>'; };
+  const act = p.meds.filter(function (m) { return m.active; }), dis = p.meds.filter(function (m) { return !m.active; });
+  h += '<h3>Active</h3>' + (act.length ? tbl(act) : '<p class="muted">No active medications.</p>');
+  if (dis.length) h += '<details><summary>Discontinued (' + dis.length + ')</summary>' + tbl(dis) + '</details>';
+  return h;
+}
+function tabEncounters(p) {
+  if (!can('encounters.list')) return locked('Encounters');
+  const notes = can('encounters.notes');
+  return (notes ? '' : '<p class="info">Clinical notes restricted for your role.</p>') + '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Department</th><th scope="col">Provider</th><th scope="col">Reason</th>' + (notes ? '<th scope="col">Note</th>' : '') + '<th scope="col">Source</th></tr></thead><tbody>' +
+    p.encounters.map(function (e) { return '<tr><td class="nowrap">' + fmtDate(e.date) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.dept) + '</td><td>' + esc(e.provider) + '</td><td>' + esc(e.reason) + '</td>' + (notes ? '<td>' + esc(e.note) + '</td>' : '') + '<td>' + srcBadge('EHR') + ' <span class="small muted">' + esc(e.id) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function tabImaging(p) {
+  if (!can('imaging.list')) return locked('Imaging');
+  const rep = can('imaging.report');
+  if (!p.imaging.length) return '<p class="muted">No imaging on file.</p>';
+  return (rep ? '' : '<p class="info">Imaging reports (impressions) restricted for your role.</p>') + '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Date</th><th scope="col">Modality</th><th scope="col">Body part</th><th scope="col">Status</th><th scope="col">Follow-up due</th>' + (rep ? '<th scope="col">Impression</th>' : '') + '<th scope="col">Source</th></tr></thead><tbody>' +
+    p.imaging.map(function (s) { return '<tr><td class="nowrap">' + fmtDate(s.date) + '</td><td>' + esc(s.modality) + '</td><td>' + esc(s.bodyPart) + '</td><td>' + s.status + '</td><td>' + (s.followupDue ? s.followupDue : '—') + (overdueImg(p, s) ? ' <span class="pill warn">Overdue by ' + daysBetween(todayISO(), s.followupDue) + ' days</span>' : '') + '</td>' + (rep ? '<td>' + esc(s.impression || '—') + '</td>' : '') + '<td>' + srcBadge('IMG') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function tabSources(p) {
+  return '<h2>MPI links</h2><div class="table-wrap"><table class="data"><thead><tr><th scope="col">System</th><th scope="col">Source ID</th><th scope="col">Match method</th><th scope="col">Score</th></tr></thead><tbody>' +
+    p.links.map(function (l) { return '<tr><td>' + srcBadge(l.system) + ' ' + esc(SOURCES[l.system].name) + '</td><td>' + esc(l.sourceId) + '</td><td>' + esc(l.method) + '</td><td>' + l.score + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p><strong>Duplicate registrations merged:</strong> ' + (p.duplicatesMerged.length ? p.duplicatesMerged.map(esc).join(', ') : 'none') + '</p>' +
+    '<div class="info small"><strong>How records are matched.</strong> 1) PHN is compared after stripping punctuation (9 digits) — exact match scores 100. 2) Without a usable PHN, family name (40) + date of birth (40) + first name (15, or 8 for initial only) + sex (5) are scored; 80 or more links automatically. 3) 60–79 goes to a review queue; below 60 is left unmatched. EHR demographics take precedence.</div>';
+}
+
+/* --- alerts --- */
+function alertCard(a) {
+  const p = PATIENT_BY_ID[a.patientId], ack = STATE.acks[a.id];
+  let h = '<article class="card alert-card ' + a.severity + (ack ? ' acked' : '') + '" tabindex="-1" data-alert-id="' + esc(a.id) + '"><div>' + sevPill(a.severity) + ' <strong>' + esc(a.title) + '</strong></div><p style="margin:.4rem 0 0">' + esc(a.detail) + (a.medContext && can('meds.view') ? ' ' + esc(a.medContext) : '') + '</p><div class="meta"><a href="#/patient/' + p.id + '/summary">' + esc(p.display) + '</a><span>' + p.id + '</span>' + srcBadge(a.source) + '<span>Data date ' + fmtDate(a.dataDate) + '</span></div>';
+  if (ack) h += '<p class="small" style="margin:.5rem 0 0">Acknowledged by ' + esc(ack.name) + ' (' + esc(ROLE_SHORT[ack.role]) + ') · ' + fmtLocal(ack.at).slice(0, 16) + (ack.note ? " · note: '" + esc(ack.note) + "'" : '') + '</p>';
+  else if (STATE.ackOpenId === a.id) h += '<form data-form="ack" data-id="' + esc(a.id) + '" style="margin-top:.6rem"><label for="ack-note">Note (optional)</label><textarea id="ack-note" maxlength="200" rows="2"></textarea><div style="margin-top:.5rem"><button type="submit" class="btn btn-primary btn-sm">Confirm acknowledgement</button> <button type="button" class="btn btn-sm" data-action="ack-cancel">Cancel</button></div></form>';
+  else h += '<div style="margin-top:.5rem"><button type="button" class="btn btn-sm" data-action="ack-open" data-id="' + esc(a.id) + '" aria-label="Acknowledge alert: ' + esc(a.title) + '">Acknowledge</button></div>';
+  return h + '</article>';
+}
+function sortAlerts(list) {
+  return list.slice().sort(function (a, b) { return (isAcked(a.id) - isAcked(b.id)) || ((b.severity === 'critical') - (a.severity === 'critical')) || (a.dataDate < b.dataDate ? 1 : a.dataDate > b.dataDate ? -1 : 0); });
+}
+function alertListHtml() {
+  const f = STATE.alertFilters;
+  const list = sortAlerts(visibleAlerts().filter(function (a) { return (f.sev === 'all' || a.severity === f.sev) && (f.cat === 'all' || a.category === f.cat) && (f.status === 'all' || (f.status === 'open') === !isAcked(a.id)); }));
+  return '<p class="muted small" aria-live="polite">' + list.length + ' alert' + (list.length === 1 ? '' : 's') + ' shown</p>' + (list.length ? list.map(alertCard).join('') : '<div class="card"><p>No alerts match the selected filters.</p></div>');
+}
+function viewAlerts() {
+  if (!can('alerts.clinical') && !can('alerts.scheduling')) return '<h1>Alerts</h1>' + locked('the alerts worklist');
+  const f = STATE.alertFilters, sel = function (v, c) { return v === c ? ' selected' : ''; };
+  return '<h1>Alerts worklist</h1><div class="filters"><div><label for="f-sev">Severity</label><select id="f-sev" data-filter="sev"><option value="all"' + sel(f.sev, 'all') + '>All</option><option value="critical"' + sel(f.sev, 'critical') + '>Critical</option><option value="warning"' + sel(f.sev, 'warning') + '>Warning</option></select></div>' +
+    '<div><label for="f-status">Status</label><select id="f-status" data-filter="status"><option value="open"' + sel(f.status, 'open') + '>Open</option><option value="acked"' + sel(f.status, 'acked') + '>Acknowledged</option><option value="all"' + sel(f.status, 'all') + '>All</option></select></div>' +
+    '<div><label for="f-cat">Category</label><select id="f-cat" data-filter="cat"><option value="all"' + sel(f.cat, 'all') + '>All</option>' + (can('alerts.clinical') ? '<option value="clinical"' + sel(f.cat, 'clinical') + '>Clinical</option>' : '') + (can('alerts.scheduling') ? '<option value="scheduling"' + sel(f.cat, 'scheduling') + '>Scheduling</option>' : '') + '</select></div></div><div id="alert-list">' + alertListHtml() + '</div>';
+}
+function tabAlerts(p) {
+  if (!can('alerts.clinical') && !can('alerts.scheduling')) return locked('alerts');
+  const list = sortAlerts(visibleAlerts(p.id));
+  return list.length ? list.map(alertCard).join('') : '<p class="muted">No alerts for this patient.</p>';
+}
+
+/* --- audit --- */
+function auditTable(rows) {
+  return '<div class="table-wrap"><table class="data"><caption>Append-only, in-memory for this demo session. ' + rows.length + ' entries.</caption><thead><tr><th scope="col">Timestamp</th><th scope="col">User</th><th scope="col">Role</th><th scope="col">Action</th><th scope="col">Patient</th><th scope="col">Detail</th></tr></thead><tbody>' +
+    rows.map(function (e) { return '<tr><td class="nowrap">' + fmtLocal(e.ts) + '</td><td>' + esc(e.user) + '</td><td>' + esc(e.role) + '</td><td><span class="pill ' + (e.action === 'ACCESS_DENIED' || e.action === 'LOGIN_FAILED' ? 'warn' : 'neutral') + '">' + esc(e.action) + '</span></td><td>' + (e.patientId ? esc(e.patientName) + ' <span class="small muted">' + e.patientId + '</span>' : '—') + '</td><td>' + esc(e.detail) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function viewAudit() {
+  const admin = can('audit.all'), f = STATE.auditFilters;
+  let h = '<h1>' + (admin ? 'Audit log' : 'My activity') + '</h1>';
+  if (!admin) return h + '<p class="info">Full audit log is available to Privacy/Admin role. Showing your own activity only.</p><div class="card" id="audit-results">' + auditTable(auditRowsForCurrentUser()) + '</div>';
+  const acts = ['LOGIN', 'LOGIN_FAILED', 'LOGOUT', 'SEARCH', 'VIEW_PATIENT', 'VIEW_SECTION', 'ACCESS_DENIED', 'ALERT_ACK', 'VIEW_ALERTS', 'VIEW_AUDIT', 'VIEW_INTEGRATION', 'EXPORT_AUDIT'];
+  const known = {}; STATE.audit.forEach(function (e) { known[e.user] = 1; });
+  const uopts = Object.keys(known).sort();
+  h += '<div class="filters"><div><label for="a-user">User</label><select id="a-user" data-afilter="user"><option value="">All users</option>' + uopts.map(function (u) { return '<option value="' + esc(u) + '"' + (f.user === u ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="a-action">Action</label><select id="a-action" data-afilter="action"><option value="">All actions</option>' + acts.map(function (u) { return '<option value="' + u + '"' + (f.action === u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="a-patient">Patient</label><input type="text" id="a-patient" data-afilter="patient" value="' + esc(f.patient) + '" placeholder="Name or MPI ID"></div>' +
+    '<div><label for="a-text">Search text</label><input type="text" id="a-text" data-afilter="text" value="' + esc(f.text) + '"></div>' +
+    '<div style="flex:none"><button type="button" class="btn" data-action="export-audit">Export CSV</button></div></div><div class="card" id="audit-results">' + auditTable(auditRowsForCurrentUser(f)) + '</div>';
+  return h;
+}
+
+/* --- integration --- */
+function unifiedJson(p) {
+  const o = JSON.parse(JSON.stringify(p));
+  ['labs', 'encounters', 'meds', 'imaging', 'alerts'].forEach(function (k) { if (o[k].length > 3) { const n = o[k].length - 3; o[k] = o[k].slice(0, 3).concat(['… ' + n + ' more']); } });
+  return JSON.stringify(o, null, 1);
+}
+function rawExplorer(pid) {
+  const p = PATIENT_BY_ID[pid]; if (!p) return '';
+  return (RAW_BY_PATIENT[pid] || []).map(function (r) { return '<h3>' + srcBadge(r.system) + ' ' + esc(r.sourceId) + ' <span class="small muted">raw source record' + (Array.isArray(r.raw) ? 's (' + r.raw.length + ' rows' + (r.raw.length > 3 ? ', first 3 shown' : '') + ')' : '') + '</span></h3><pre class="raw" tabindex="0">' + esc(JSON.stringify(Array.isArray(r.raw) ? r.raw.slice(0, 3) : r.raw, null, 1)) + '</pre>'; }).join('') +
+    '<h3>Unified (normalized) record <span class="small muted">clinical arrays truncated to 3 items</span></h3><pre class="raw" tabindex="0">' + esc(unifiedJson(p)) + '</pre>';
+}
+function viewIntegration() {
+  if (!can('integration.view')) return '<h1>Data integration</h1>' + locked('the data integration tools');
+  const S = INTEGRATION_STATS, steps = ['Source systems (EHR · LAB · RX · IMG)', 'Normalization (HL7/FHIR mapping)', 'MPI & dedup', 'Unified record', 'RBAC API + audit', 'Dashboard'];
+  let h = '<h1>Data integration &amp; MPI</h1><div class="card"><h2>Pipeline</h2><div class="pipeline">' + steps.map(function (s, i) { return (i ? '<span class="arr" aria-hidden="true">→</span>' : '') + '<div class="box">' + esc(s) + '</div>'; }).join('') + '</div></div>';
+  h += '<div class="card"><h2>Per-system statistics</h2><div class="table-wrap"><table class="data"><thead><tr><th scope="col">System</th><th scope="col">Raw records</th><th scope="col">Patient fragments</th><th scope="col">Linked by PHN</th><th scope="col">Linked by Name+DOB</th><th scope="col">Unmatched</th></tr></thead><tbody>' +
+    SYS_ORDER.map(function (s) { const x = S[s]; return '<tr><th scope="row">' + srcBadge(s) + ' ' + esc(SOURCES[s].name) + '</th><td>' + x.raw + '</td><td>' + x.fragments + '</td><td>' + x.linkedPHN + '</td><td>' + x.linkedNameDOB + '</td><td>' + x.unmatched + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p class="small muted">Raw records: EHR registrations, LIS result rows, pharmacy patient profiles, PACS study rows. ' + PATIENTS.length + ' unified patients.</p></div>';
+  const dups = PATIENTS.filter(function (p) { return p.duplicatesMerged.length; });
+  h += '<div class="card"><h2>Duplicates merged</h2><p class="stat-big">' + S.duplicatesMerged + '</p>' + (dups.length ? '<ul class="plain">' + dups.map(function (p) { return '<li>' + esc(p.display) + ' (' + p.id + '): ' + p.links.filter(function (l) { return l.system === 'EHR'; }).map(function (l) { return esc(l.sourceId); }).join(' + ') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+  h += '<div class="card"><h2>Needs review / unmatched (' + UNMATCHED.length + ')</h2>' + (UNMATCHED.length ? '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">System</th><th scope="col">Source ID</th><th scope="col">Name</th><th scope="col">DOB</th><th scope="col">Reason</th><th scope="col">Best score</th><th scope="col">Candidate</th></tr></thead><tbody>' +
+    UNMATCHED.map(function (u) { const f = u.fragment; return '<tr><td>' + srcBadge(f.system) + '</td><td>' + esc(f.sourceId) + '</td><td>' + esc(f.family.toUpperCase() + ', ' + f.given.toUpperCase()) + '</td><td>' + fmtDate(f.dob) + '</td><td>' + esc(u.reason) + '</td><td>' + u.score + '</td><td>' + (u.candidate ? esc(u.candidate.display) + ' ' + u.candidate.id : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">Queue empty.</p>') + '</div>';
+  h += '<div class="card"><h2>Raw vs normalized explorer</h2><p class="info small">Integration tool: admin-only. Raw source records are shown here for troubleshooting and may include clinical data; this is the one place the admin role sees raw payloads.</p><label for="int-pid">Patient</label><select id="int-pid" data-intpid="1" style="max-width:340px">' +
+    PATIENTS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === STATE.integrationPid ? ' selected' : '') + '>' + esc(p.display) + ' (' + p.id + ')</option>'; }).join('') + '</select><div id="raw-explorer" style="margin-top:.8rem">' + rawExplorer(STATE.integrationPid) + '</div></div>';
+  return h;
+}
+
+/* ===== 10 ROUTER & EVENTS ===== */
+function $(sel) { return document.querySelector(sel); }
+function parseRoute(hash) {
+  const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  switch (parts[0]) {
+    case undefined: return { name: 'home' };
+    case 'login': return { name: 'login' };
+    case 'patients': return { name: 'patients' };
+    case 'patient': return parts[1] ? { name: 'patient', id: (function () { try { return decodeURIComponent(parts[1]); } catch (e) { return parts[1]; } })(), tab: TABS.indexOf(parts[2]) >= 0 ? parts[2] : 'summary' } : { name: 'unknown' };
+    case 'alerts': return { name: 'alerts' };
+    case 'audit': return { name: 'audit' };
+    case 'integration': return { name: 'integration' };
+    default: return { name: 'unknown' };
+  }
+}
+function navigate(h) { if (location.hash === h) route(); else location.hash = h; }
+function focusMain() { const m = $('#main'); if (m) m.focus({ preventScroll: false }); }
+function route() {
+  const r = parseRoute(location.hash);
+  if (r.name === 'unknown' || r.name === 'home') { navigate(STATE.user ? '#/patients' : '#/login'); return; }
+  if (!STATE.user) { if (r.name !== 'login') { navigate('#/login'); return; } STATE.route = r; render(); focusMain(); return; }
+  if (r.name === 'login') { navigate('#/patients'); return; }
+  if (r.name !== 'patient') STATE.lastViewKey = '';
+  STATE.route = r;
+  if (r.name === 'alerts') { if (can('alerts.clinical') || can('alerts.scheduling')) audit('VIEW_ALERTS', { detail: 'Opened alerts worklist' }); else audit('ACCESS_DENIED', { detail: 'Alerts worklist' }); }
+  else if (r.name === 'audit') audit('VIEW_AUDIT', { detail: can('audit.all') ? 'Opened full audit log' : 'Opened own activity' });
+  else if (r.name === 'integration') { if (can('integration.view')) audit('VIEW_INTEGRATION', { detail: 'Opened data integration' }); else audit('ACCESS_DENIED', { detail: 'Data integration (admin only)' }); }
+  else if (r.name === 'patient') {
+    const p = getPatient(r.id);
+    if (!p) STATE.lastViewKey = '';
+    else {
+      const key = p.id + '/' + r.tab;
+      if (key !== STATE.lastViewKey) {
+        if (STATE.lastViewKey.split('/')[0] !== p.id) audit('VIEW_PATIENT', { patient: p, detail: 'Opened patient profile' });
+        if (tabAllowed(r.tab)) audit('VIEW_SECTION', { patient: p, detail: TAB_LABEL[r.tab] }); else audit('ACCESS_DENIED', { patient: p, detail: TAB_LABEL[r.tab] + ' (restricted)' });
+        STATE.lastViewKey = key;
+      }
+    }
+  }
+  render(); focusMain();
+}
+function render() {
+  const app = $('#app'), r = STATE.route; let body;
+  if (!STATE.user) { app.innerHTML = viewLogin(); return; }
+  switch (r.name) {
+    case 'patients': body = viewPatients(); break;
+    case 'patient': body = viewPatient(r.id, r.tab); break;
+    case 'alerts': body = viewAlerts(); break;
+    case 'audit': body = viewAudit(); break;
+    case 'integration': body = viewIntegration(); break;
+    default: body = viewPatients();
+  }
+  app.innerHTML = viewShell(body);
+}
+function updateResults() {
+  const r = patientRows(STATE.search), box = $('#patient-results'), c = $('#result-count');
+  if (box) box.innerHTML = r.html; if (c) c.textContent = countText(r.count);
+}
+const logSearch = debounce(function () {
+  const q = STATE.search.trim();
+  if (!STATE.user || STATE.route.name !== 'patients' || q.length < 2 || q === STATE.lastLoggedSearch) return;
+  STATE.lastLoggedSearch = q; audit('SEARCH', { detail: 'query="' + q + '" results=' + searchPatients(q).length });
+}, 600);
+function focusAlert(id, toButton) { // keep keyboard position after the ack form closes
+  const card = Array.prototype.filter.call(document.querySelectorAll('[data-alert-id]'), function (c) { return c.getAttribute('data-alert-id') === id; })[0];
+  const btn = card && toButton ? card.querySelector('[data-action="ack-open"]') : null;
+  if (btn) btn.focus(); else if (card) card.focus(); else focusMain();
+}
+function onClick(e) {
+  touchActivity();
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  const a = el.getAttribute('data-action');
+  if (a === 'fill-demo') { const u = USERS[el.getAttribute('data-user')]; $('#username').value = u.username; $('#password').value = 'demo'; $('#signin').focus(); }
+  else if (a === 'logout') { logout('User logout'); navigate('#/login'); }
+  else if (a === 'open-patient') { if (e.target.closest('a')) return; navigate('#/patient/' + el.getAttribute('data-id') + '/summary'); }
+  else if (a === 'select-test') {
+    const p = getPatient(STATE.route.id), code = el.getAttribute('data-code'); if (!p || !can('labs.view')) return;
+    STATE.selectedTest[p.id] = code; const area = $('#lab-area'); if (area) area.innerHTML = labArea(p);
+    const b = document.querySelector('[data-action="select-test"][data-code="' + code + '"]'); if (b) b.focus();
+  }
+  else if (a === 'ack-open') { STATE.ackOpenId = el.getAttribute('data-id'); render(); const n = $('#ack-note'); if (n) n.focus(); }
+  else if (a === 'ack-cancel') { const id = STATE.ackOpenId; STATE.ackOpenId = null; render(); focusAlert(id, true); }
+  else if (a === 'export-audit') { if (!can('audit.all')) return; const rows = auditRowsForCurrentUser(STATE.auditFilters); audit('EXPORT_AUDIT', { detail: rows.length + ' rows exported to CSV' }); exportAuditCSV(rows); render(); announce('Audit log exported'); }
+}
+function onInput(e) {
+  touchActivity(); const t = e.target;
+  if (e.type === 'change' && t.tagName !== 'SELECT') return; // text inputs already handled on 'input'; re-rendering on blur would drop focus
+  if (t.hasAttribute('data-input')) { STATE.search = t.value; updateResults(); logSearch(); }
+  else if (t.hasAttribute('data-filter')) { STATE.alertFilters[t.getAttribute('data-filter')] = t.value; const l = $('#alert-list'); if (l) l.innerHTML = alertListHtml(); }
+  else if (t.hasAttribute('data-afilter')) { STATE.auditFilters[t.getAttribute('data-afilter')] = t.value; const l = $('#audit-results'); if (l) l.innerHTML = auditTable(auditRowsForCurrentUser(STATE.auditFilters)); }
+  else if (t.hasAttribute('data-intpid')) { STATE.integrationPid = t.value; const l = $('#raw-explorer'); if (l) l.innerHTML = rawExplorer(t.value); }
+}
+function onSubmit(e) {
+  const f = e.target.getAttribute('data-form'); if (!f) return; e.preventDefault(); touchActivity();
+  if (f === 'login') {
+    const u = $('#username').value, pw = $('#password').value; STATE.loginUser = u;
+    if (login(u, pw)) navigate('#/patients'); else { render(); const pe = $('#password'); if (pe) pe.focus(); }
+  } else if (f === 'ack') {
+    const note = e.target.querySelector('textarea').value; const id = e.target.getAttribute('data-id'); ackAlert(id, note); STATE.ackOpenId = null; render(); focusAlert(id, false); announce('Alert acknowledged');
+  }
+}
+function onKeydown(e) {
+  touchActivity(); const t = e.target;
+  if (t.getAttribute && t.getAttribute('role') === 'tab' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    const tabs = Array.prototype.slice.call(t.parentNode.querySelectorAll('[role=tab]')), i = tabs.indexOf(t), n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    e.preventDefault(); n.focus(); navigate(n.getAttribute('href')); setTimeout(function () { const s = document.querySelector('[role=tab][aria-selected=true]'); if (s) s.focus(); }, 0);
+  } else if (e.key === 'Enter' && t.tagName === 'TR' && t.getAttribute('data-action') === 'open-patient') navigate('#/patient/' + t.getAttribute('data-id') + '/summary');
+  else if (e.key === 'Escape' && STATE.ackOpenId) { const id = STATE.ackOpenId; STATE.ackOpenId = null; render(); focusAlert(id, true); }
+}
+
+/* ===== 11 BOOT ===== */
+function boot() {
+  buildMPI(); seedAudit();
+  const app = $('#app');
+  app.addEventListener('click', onClick); app.addEventListener('input', onInput); app.addEventListener('change', onInput); app.addEventListener('submit', onSubmit); app.addEventListener('keydown', onKeydown);
+  window.addEventListener('hashchange', route);
+  document.querySelector('.skip-link').addEventListener('click', function (e) { e.preventDefault(); focusMain(); }); // href="#main" would otherwise hit the hash router
+  document.addEventListener('mousemove', debounce(touchActivity, 1000));
+  setInterval(checkTimeout, 30000);
+  route();
+}
+if (typeof document === 'undefined') {
+  globalThis.__PC = { buildMPI: buildMPI, seedAudit: seedAudit, STATE: STATE, get PATIENTS() { return PATIENTS; }, get UNMATCHED() { return UNMATCHED; }, get ALERTS() { return ALERTS; }, get INTEGRATION_STATS() { return INTEGRATION_STATS; }, PATIENT_BY_ID: function (i) { return PATIENT_BY_ID[i]; },
+    login: login, logout: logout, can: can, audit: audit, ackAlert: ackAlert, openVisibleAlerts: openVisibleAlerts, viewPatient: viewPatient, viewPatients: viewPatients, viewAlerts: viewAlerts, viewIntegration: viewIntegration, viewAudit: viewAudit, viewShell: viewShell, viewLogin: viewLogin, route: function (r) { STATE.route = r; }, patientRows: patientRows, searchPatients: searchPatients, auditRowsForCurrentUser: auditRowsForCurrentUser, exportAuditCSV: exportAuditCSV, renderLabChart: renderLabChart, LAB_CATALOG: LAB_CATALOG };
+} else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+</script>
+</body>
+</html>
